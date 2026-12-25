@@ -1,0 +1,201 @@
+---
+import MochiSvg from "./MochiSvg.astro";
+
+const mochiModes = [
+  {
+    id: "priority",
+    label: "Priority Watch",
+    badge: "OVERDUE & CI ALERTS",
+    expression: "alert" as const,
+    listening: false,
+    agentState: "idle" as const,
+    bubble:
+      "Heads up! PR #418 has a failing check and yesterday's carry-over note is still open.",
+    detail:
+      "Spots overdue tasks, due-soon items, failing GitHub PR checks, high WIP load, and unread tomorrow notes automatically.",
+  },
+  {
+    id: "focus",
+    label: "Spotify Focus",
+    badge: "HEADPHONES + BEAT BOB",
+    expression: "happy" as const,
+    listening: true,
+    agentState: "idle" as const,
+    bubble:
+      "25m Focus Sprint started on BILL-204! I'll log your focus time and track timestamp when you wrap up.",
+    detail:
+      "Puts on mint-accented headphones and nods to the beat while your 25m/50m Spotify Focus Sprint runs.",
+  },
+  {
+    id: "coding",
+    label: "Devin & Agents",
+    badge: "LIVE AGENT LAPTOP",
+    expression: "focus" as const,
+    listening: false,
+    agentState: "running" as const,
+    bubble:
+      "Devin is working on BILL-204 right now. I'll flag you as soon as a PR or question shows up.",
+    detail:
+      "Pulls out a glowing mini-laptop whenever Devin sessions or background syncs are running.",
+  },
+  {
+    id: "wellness",
+    label: "Wellness & Coach",
+    badge: "HYDRATE & 4-4-4 BREATHE",
+    expression: "hydrate" as const,
+    listening: false,
+    agentState: "idle" as const,
+    bubble:
+      "You've been in deep focus for 90 minutes. Take a sip of water or try a 30-second guided breath.",
+    detail:
+      "Tracks gentle hydration & stretch breaks, offers 4-4-4 breathing on tired or blocked days, plus on-demand AI coaching.",
+  },
+];
+---
+
+<section id="mochi" class="py-20 sm:py-28">
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <!-- Left: Editorial Introduction -->
+      <div class="reveal lg:col-span-5 space-y-5">
+        <div class="mono-label text-[var(--accent-brand-text)]">MEET MOCHI</div>
+        <h2
+          class="text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[var(--text-primary)]"
+        >
+          Meet Mochi, your desktop cat buddy.
+        </h2>
+        <p class="text-base text-[var(--text-secondary)] leading-relaxed">
+          Mochi sits in the corner of your workspace. Drag Mochi anywhere on desktop, put it to
+          sleep with one click, and get quick status nudges without annoying popups.
+        </p>
+
+        <ul class="space-y-2.5 pt-1 text-sm text-[var(--text-body)]">
+          <li class="flex items-start gap-2.5">
+            <svg
+              class="icon-svg h-4 w-4 text-[var(--accent-brand)] mt-0.5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <span>Reacts to overdue tasks, failing PR checks, Spotify sprints, and active Devin runs</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <svg
+              class="icon-svg h-4 w-4 text-[var(--accent-brand)] mt-0.5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <span>Includes a hydration counter, break reminders, and 4-4-4 guided breathing</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <svg
+              class="icon-svg h-4 w-4 text-[var(--accent-brand)] mt-0.5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <span>Built as a lightweight SVG that pauses at 0% CPU when idle or asleep</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Right: Interactive Mochi State Stage (outer 22px = inner 14px + padding 8px) -->
+      <div class="reveal lg:col-span-7" style="--reveal-delay: 80ms;">
+        <div class="rounded-[22px] bg-[var(--surface-muted)] p-2 surface-stage">
+          <div class="rounded-[14px] surface-elevated p-5 sm:p-7 space-y-6">
+            <!-- Mode Selector Pills -->
+            <div
+              role="tablist"
+              aria-label="Preview Mochi workspace reactions"
+              class="flex flex-wrap gap-1.5"
+            >
+              {
+                mochiModes.map((mode, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    data-mochi-mode={mode.id}
+                    aria-selected={idx === 0 ? "true" : "false"}
+                    class={`mochi-mode-btn rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                      idx === 0
+                        ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
+                        : "bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                ))
+              }
+            </div>
+
+            <!-- Interactive Stage Panels -->
+            {
+              mochiModes.map((mode, idx) => (
+                <div
+                  data-mochi-panel={mode.id}
+                  hidden={idx !== 0}
+                  class="mochi-mode-panel space-y-5"
+                >
+                  <div
+                    class="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-6"
+                  >
+                    <!-- Authentic Animated Mochi Rig -->
+                    <div class="shrink-0 flex flex-col items-center">
+                      <MochiSvg
+                        uid={`mochi-stage-${mode.id}`}
+                        expression={mode.expression}
+                        listening={mode.listening}
+                        agentState={mode.agentState}
+                        class="h-32 w-32 sm:h-36 sm:w-36"
+                      />
+                    </div>
+
+                    <!-- Mochi Speech Bubble & Signal -->
+                    <div class="flex-1 space-y-3 text-center sm:text-left">
+                      <span class="inline-flex rounded-full bg-[var(--accent-brand-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-brand-text)]">
+                        {mode.badge}
+                      </span>
+                      <div class="rounded-[12px] surface-elevated p-3.5 text-sm font-medium text-[var(--text-primary)] leading-relaxed">
+                        &ldquo;{mode.bubble}&rdquo;
+                      </div>
+                      <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                        {mode.detail}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))
+            }
+
+            <!-- Bottom Status Footer -->
+            <div
+              class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]"
+            >
+              <span>Click any mode above to watch Mochi react</span>
+              <span class="mono-label text-[var(--accent-brand-text)]">DRAG ANYWHERE · 1-CLICK SLEEP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

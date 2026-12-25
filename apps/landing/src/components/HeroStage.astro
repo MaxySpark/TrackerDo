@@ -1,0 +1,793 @@
+---
+import { FEATURE_FLAGS } from "../lib/feature-flags";
+import { LANDING_PRICING } from "../lib/pricing";
+import MochiSvg from "./MochiSvg.astro";
+
+interface Props {
+  webAppUrl: string;
+}
+
+const { webAppUrl } = Astro.props;
+const teamEnabled = FEATURE_FLAGS.team;
+const pricing = LANDING_PRICING;
+---
+
+<section class="relative overflow-x-clip pt-7 pb-14 sm:pt-11 sm:pb-20">
+  <!-- Subtle architectural drafting grid (faded softly, zero neon blobs) -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 h-[520px] -z-10 workspace-grid-bg [mask-image:radial-gradient(ellipse_78%_70%_at_50%_18%,black_30%,transparent_100%)]"
+  >
+  </div>
+
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-8 sm:space-y-11">
+    <!-- Editorial Hero Header -->
+    <div class="mx-auto max-w-3xl text-center space-y-4 sm:space-y-5">
+      <div
+        class="inline-flex items-center gap-2 rounded-full surface-elevated px-3.5 py-1.5"
+      >
+        <span class="h-2 w-2 shrink-0 rounded-full bg-[var(--accent-emerald)] live-indicator"></span>
+        <span class="mono-label text-[var(--text-primary)]">
+          MULTI-DEVICE WORKSPACE · CODING AGENTS · REMOTE MCP
+        </span>
+      </div>
+
+      <h1
+        class="text-[32px] sm:text-[48px] lg:text-[56px] font-extrabold tracking-[-0.04em] leading-[1.05] text-[var(--text-primary)]"
+      >
+        Manage tasks, run coding agents, and send daily updates from anywhere.
+      </h1>
+
+      <p class="mx-auto max-w-2xl text-base sm:text-[17.5px] text-[var(--text-secondary)] leading-relaxed">
+        Track work across desktop and mobile, launch Claude Code, Codex (T3 Code), or Devin on any
+        ticket, review verification screenshots on the go, and draft office or client updates in
+        one place.
+      </p>
+
+      <!-- Dual Action Row -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1">
+        <a
+          href={webAppUrl}
+          data-ga-cta="start_14_day_trial"
+          data-ga-cta-location="hero"
+          class="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-fg)] ps-6 pe-[22px] text-sm font-semibold active:scale-[0.985] transition-[background-color,transform] duration-150"
+        >
+          <span>Start {pricing.trialDays}-Day Free Trial</span>
+          <svg
+            class="icon-svg h-4 w-4 rtl:-scale-x-100"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+
+        <a
+          href="#demo"
+          data-ga-cta="watch_demo_video"
+          data-ga-cta-location="hero"
+          class="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] surface-elevated surface-elevated-interactive ps-[18px] pe-5 text-sm font-semibold text-[var(--text-primary)]"
+        >
+          <svg
+            class="icon-svg h-3.5 w-3.5 translate-x-[1.5px] text-[var(--accent-brand)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="6 3 20 12 6 21 6 3" />
+          </svg>
+          <span>Watch 55s Demo</span>
+        </a>
+      </div>
+
+      <!-- Quiet Proof Strip -->
+      <div
+        class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-xs text-[var(--text-muted)]"
+      >
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            class="icon-svg h-3.5 w-3.5 text-[var(--accent-emerald)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          <span>Free for {pricing.trialDays} days</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            class="icon-svg h-3.5 w-3.5 text-[var(--accent-emerald)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          <span>No credit card required</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            class="icon-svg h-3.5 w-3.5 text-[var(--accent-emerald)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          <span>Then ${pricing.monthlyPriceUsd}/month · Cancel anytime</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Authentic App-Matched Interactive Workspace Stage -->
+    <!-- Outer frame: rounded-[22px] = inner 14px + padding 8px ($better-ui concentric) -->
+    <div id="workspace" class="mx-auto max-w-[1080px]">
+      <div class="rounded-[22px] bg-[var(--surface-muted)] p-2 surface-stage">
+        <div
+          class="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-card)] overflow-hidden"
+        >
+          <!-- App Top Bar -->
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--surface-sidebar)]"
+          >
+            <div class="flex items-center gap-2.5">
+              <img
+                src="/images/trackerdo-logo.svg"
+                alt=""
+                width="20"
+                height="20"
+                class="h-5 w-5 shrink-0"
+                aria-hidden="true"
+              />
+              <span class="text-xs font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                TrackerDo
+              </span>
+              <span class="hidden sm:inline text-[var(--border-strong)]">/</span>
+              <span class="mono-label hidden sm:inline">LIVE WORKSPACE PREVIEW</span>
+            </div>
+
+            <!-- Interactive Mode Tabs (concentric: outer 10px = inner 6px + padding 4px) -->
+            <div
+              role="tablist"
+              aria-label="Workspace preview tabs"
+              class="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center rounded-[10px] bg-[var(--surface-muted)] p-1 gap-0.5"
+            >
+              <button
+                type="button"
+                role="tab"
+                data-hero-tab="worklog"
+                aria-selected="true"
+                class="hero-tab-btn rounded-[6px] border border-transparent px-2.5 py-1 text-xs font-semibold transition-all bg-[var(--surface-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-border)] cursor-pointer"
+              >
+                Daily Worklog
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-hero-tab="kanban"
+                aria-selected="false"
+                class="hero-tab-btn rounded-[6px] border border-transparent px-2.5 py-1 text-xs font-semibold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                Kanban &amp; Devin
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-hero-tab="slack"
+                aria-selected="false"
+                class="hero-tab-btn rounded-[6px] border border-transparent px-2.5 py-1 text-xs font-semibold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                Slack App
+              </button>
+              <button
+                type="button"
+                role="tab"
+                data-hero-tab="brain"
+                aria-selected="false"
+                class="hero-tab-btn rounded-[6px] px-2.5 py-1 text-xs font-semibold transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                AI Brain
+              </button>
+            </div>
+
+            <!-- App Header Status Pills -->
+            <div class="hidden md:flex items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-brand-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-brand-text)]"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-brand)] live-indicator"></span>
+                <span>2 LIVE RUNS</span>
+              </span>
+              <span
+                id="hero-hours-badge"
+                class="rounded-full bg-[var(--accent-emerald-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-emerald)]"
+              >
+                SAVED · 7.5H
+              </span>
+            </div>
+          </div>
+
+          <!-- App Shell Body (Sidebar + Active Canvas) -->
+          <div class="grid grid-cols-1 md:grid-cols-12 min-h-[450px]">
+            <!-- Left App Sidebar (mirrors apps/web/src/components/AppShell.tsx) -->
+            <aside
+              aria-label="Workspace sidebar preview"
+              class="hidden md:flex md:col-span-3 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--surface-sidebar)] p-3 gap-4"
+            >
+              <div class="space-y-4">
+                {
+                  teamEnabled ? (
+                    <div class="grid grid-cols-2 gap-1 rounded-[10px] bg-[var(--surface-muted)] p-1">
+                      <span
+                        class="rounded-[6px] bg-[var(--surface-elevated)] shadow-[var(--shadow-border)] py-1 text-center text-[11px] font-semibold text-[var(--text-primary)]"
+                      >
+                        Personal
+                      </span>
+                      <span class="py-1 text-center text-[11px] font-medium text-[var(--text-muted)]">
+                        Team
+                      </span>
+                    </div>
+                  ) : (
+                    <div class="flex items-center justify-between gap-2 rounded-[9px] bg-[var(--surface-elevated)] shadow-[var(--shadow-border)] px-2.5 py-1.5">
+                      <span class="inline-flex items-center gap-2 min-w-0">
+                        <span
+                          aria-hidden="true"
+                          class="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--accent-brand)]"
+                        />
+                        <span class="truncate text-[11px] font-semibold text-[var(--text-primary)]">
+                          Office Work
+                        </span>
+                      </span>
+                      <span class="rounded px-1 py-0.5 font-mono text-[9px] font-semibold uppercase bg-[var(--accent-brand-soft)] text-[var(--accent-brand-text)]">
+                        Board
+                      </span>
+                    </div>
+                  )
+                }
+
+                <!-- Nav Group -->
+                <div class="space-y-1">
+                  <div class="mono-label px-2 pb-1">WORKSPACE</div>
+                  <button
+                    type="button"
+                    data-hero-tab="worklog"
+                    class="hero-nav-item w-full text-left flex items-center justify-between rounded-[8px] bg-[var(--btn-primary-bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--btn-primary-fg)] transition-colors cursor-pointer"
+                  >
+                    <span>Daily Worklog</span>
+                    <span class="font-mono text-[10px] opacity-75">7.5h</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-hero-tab="kanban"
+                    class="hero-nav-item w-full text-left flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                  >
+                    <span>Tasks &amp; Devin</span>
+                    <span
+                      class="rounded-full bg-[var(--accent-brand-soft)] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[var(--accent-brand-text)]"
+                    >
+                      4
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    data-hero-tab="slack"
+                    class="hero-nav-item w-full text-left flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                  >
+                    <span>Slack Approvals</span>
+                    <span
+                      class="rounded-full bg-[var(--accent-emerald-soft)] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[var(--accent-emerald)]"
+                    >
+                      1
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    data-hero-tab="brain"
+                    class="hero-nav-item w-full text-left flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                  >
+                    <span>AI Brain + MCP</span>
+                    <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-emerald)]"></span>
+                  </button>
+                </div>
+
+                <!-- Connected Signals -->
+                <div class="space-y-1 pt-1 border-t border-[var(--border-subtle)]">
+                  <div class="mono-label px-2 pb-1 pt-1">CONNECTED</div>
+                  <div class="flex items-center justify-between px-2 py-1 text-[11px] text-[var(--text-secondary)]">
+                    <span>GitHub &amp; Jira</span>
+                    <span class="font-mono text-[9px] text-[var(--accent-emerald)]">SYNCED</span>
+                  </div>
+                  <div class="flex items-center justify-between px-2 py-1 text-[11px] text-[var(--text-secondary)]">
+                    <span>Slack &amp; Alexa</span>
+                    <span class="font-mono text-[9px] text-[var(--accent-blue)]">ACTIVE</span>
+                  </div>
+                  <div class="flex items-center justify-between px-2 py-1 text-[11px] text-[var(--text-secondary)]">
+                    <span>Devin Playbooks</span>
+                    <span class="font-mono text-[9px] text-[var(--accent-brand-text)]">LIVE</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Docked Spotify Focus Mini-Player (mirrors SpotifySidebarDock: 14px outer / 8px inner / 6px padding) -->
+              <div class="rounded-[14px] surface-elevated p-2 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span
+                      class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#1db954]/15 text-[#15803d] dark:text-[#4ade80]"
+                    >
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.58 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.56-1.15a.75.75 0 1 1-.33-1.46c4.58-1.05 8.5-.6 11.67 1.33.36.22.47.68.25 1.03Zm1.22-2.72a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.36-1.32 9.78-.68 13.49 1.6.44.27.58.85.31 1.29Zm.11-2.84C14.04 8.56 7.66 8.35 3.96 9.47a1.12 1.12 0 1 1-.65-2.15c4.25-1.29 11.3-1.04 15.76 1.61a1.12 1.12 0 0 1-1.16 1.93Z" />
+                      </svg>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-semibold text-[var(--text-primary)] truncate">
+                        Deep Focus Radio
+                      </div>
+                      <div class="font-mono text-[9px] text-[var(--text-muted)]">
+                        SPRINT · 18:40 LEFT
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]"
+                    aria-hidden="true"
+                  >
+                    <svg class="h-2.5 w-2.5 translate-x-[0.5px]" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="h-1 w-full rounded-full bg-[var(--surface-muted)] overflow-hidden">
+                  <div class="h-full w-[64%] rounded-full bg-[#1db954]"></div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Right Interactive Panels -->
+            <div class="relative md:col-span-9 bg-[var(--surface-card)] p-4 sm:p-6">
+              <!-- PANEL 1: DAILY WORKLOG -->
+              <div data-hero-panel="worklog" class="hero-panel space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="mono-label">TUESDAY · DEC 22</div>
+                    <h2 class="text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                      Today&rsquo;s Worklog
+                    </h2>
+                  </div>
+                  <span
+                    class="rounded-full bg-[var(--surface-subtle)] border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)]"
+                  >
+                    Click checklist items or link task
+                  </span>
+                </div>
+
+                <!-- Carry-Over Banner -->
+                <div
+                  class="rounded-[12px] border border-[var(--accent-blue)]/25 bg-[var(--accent-blue-soft)] px-3.5 py-2.5 flex items-start gap-2.5"
+                >
+                  <svg
+                    class="icon-svg h-4 w-4 text-[var(--accent-blue)] mt-0.5 shrink-0 rtl:-scale-x-100"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                  <div class="text-xs text-[var(--text-body)] leading-relaxed">
+                    <span class="mono-label text-[var(--accent-blue)] block">
+                      CARRIED OVER FROM YESTERDAY
+                    </span>
+                    Review Devin&rsquo;s OAuth retry fix PR #418 and approve Maya&rsquo;s Friday
+                    standup autopost rule in Slack.
+                  </div>
+                </div>
+
+                <!-- Interactive Checklist -->
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-[0.06em] text-[var(--text-primary)]">
+                      Shipped Today
+                    </span>
+                    <span id="hero-checklist-count" class="mono-label text-[var(--accent-emerald)]">
+                      2 OF 3 COMPLETE
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-demo-check
+                    aria-pressed="true"
+                    class="demo-check-row w-full flex items-center gap-2.5 rounded-[10px] surface-elevated px-3 py-2.5 text-left text-xs text-[var(--text-body)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                  >
+                    <span
+                      data-check-box
+                      class="h-4 w-4 rounded-[5px] bg-[var(--btn-success-bg)] text-[var(--btn-success-fg)] inline-flex items-center justify-center shrink-0 transition-colors"
+                    >
+                      <svg
+                        class="icon-svg h-3 w-3"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+                    <span class="flex-1">
+                      Merged Slack approval webhook retry guard for
+                      <span
+                        class="rounded-full bg-[var(--accent-brand-soft)] text-[var(--accent-brand-text)] px-2 py-0.5 font-mono text-[10.5px] font-semibold"
+                      >
+                        BILL-204
+                      </span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-demo-check
+                    aria-pressed="true"
+                    class="demo-check-row w-full flex items-center gap-2.5 rounded-[10px] surface-elevated px-3 py-2.5 text-left text-xs text-[var(--text-body)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                  >
+                    <span
+                      data-check-box
+                      class="h-4 w-4 rounded-[5px] bg-[var(--btn-success-bg)] text-[var(--btn-success-fg)] inline-flex items-center justify-center shrink-0 transition-colors"
+                    >
+                      <svg
+                        class="icon-svg h-3 w-3"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+                    <span class="flex-1">
+                      Finished 50m Spotify focus sprint (0.8h + track logged)
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-demo-check
+                    aria-pressed="false"
+                    class="demo-check-row w-full flex items-center gap-2.5 rounded-[10px] surface-elevated px-3 py-2.5 text-left text-xs text-[var(--text-body)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                  >
+                    <span
+                      data-check-box
+                      class="h-4 w-4 rounded-[5px] border border-[var(--border-strong)] bg-[var(--surface-card)] text-transparent inline-flex items-center justify-center shrink-0 transition-colors"
+                    >
+                      <svg
+                        class="icon-svg h-3 w-3"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+                    <span class="flex-1">
+                      Send date-aware AI standup draft to #engineering via Slack App
+                    </span>
+                  </button>
+                </div>
+
+                <!-- Linked PR + Interactive Auto-Match + Mochi Peek -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1 items-stretch">
+                  <div class="sm:col-span-5 rounded-[12px] surface-elevated p-3 flex flex-col justify-between gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="mono-label">GITHUB PR · LINKED</span>
+                      <span
+                        class="rounded-full bg-[var(--accent-brand-soft)] px-2 py-0.5 font-mono text-[9.5px] font-bold text-[var(--accent-brand-text)]"
+                      >
+                        MERGED
+                      </span>
+                    </div>
+                    <div>
+                      <div class="text-xs font-bold text-[var(--text-primary)] truncate">
+                        #412 Fix mobile checkout spacing
+                      </div>
+                      <div class="font-mono text-[10px] text-[var(--text-muted)] mt-0.5">
+                        +184 -42 · CI Passed
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="sm:col-span-7 rounded-[12px] surface-elevated p-3 flex flex-col justify-between gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="mono-label text-[var(--accent-blue)]">AUTO-MATCH SUGGESTION</span>
+                      <span
+                        class="rounded-full bg-[var(--accent-emerald-soft)] px-2 py-0.5 font-mono text-[9.5px] font-bold text-[var(--accent-emerald)]"
+                      >
+                        96% MATCH
+                      </span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-medium text-[var(--text-primary)] truncate">
+                        Jira: Q4 billing invoice templates
+                      </span>
+                      <button
+                        id="demo-link-task-btn"
+                        type="button"
+                        aria-pressed="false"
+                        class="shrink-0 rounded-[8px] bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] px-3 py-1 text-[11px] font-semibold text-[var(--btn-primary-fg)] transition-colors cursor-pointer"
+                      >
+                        Link Task
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Inline Mochi Presence Strip (authentic app vibe) -->
+                <div
+                  class="rounded-[12px] border border-[var(--accent-brand)]/20 bg-[var(--accent-brand-soft)] px-3.5 py-2 flex items-center justify-between gap-3"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <MochiSvg uid="hero-mochi" expression="happy" listening={true} class="h-11 w-11 shrink-0" />
+                    <div class="min-w-0">
+                      <div class="mono-label text-[var(--accent-brand-text)]">MOCHI · FOCUS BUDDY</div>
+                      <p class="text-xs text-[var(--text-primary)] truncate">
+                        &ldquo;2 of 3 items done and Spotify is running. Grab some water after this sprint.&rdquo;
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href="#mochi"
+                    class="hidden sm:inline-flex shrink-0 rounded-[8px] surface-elevated px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] hover:shadow-[var(--shadow-border-hover)] transition-shadow"
+                  >
+                    Meet Mochi
+                  </a>
+                </div>
+              </div>
+
+              <!-- PANEL 2: KANBAN & DEVIN -->
+              <div data-hero-panel="kanban" hidden class="hero-panel space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="mono-label">SYNCED TASK BOARD · JIRA + GITHUB + MCP + ALEXA</div>
+                    <h2 class="text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                      Kanban, Live Runs &amp; Devin Playbooks
+                    </h2>
+                  </div>
+                  <span
+                    class="rounded-full bg-[var(--accent-brand-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--accent-brand-text)]"
+                  >
+                    LIVE DEVIN SESSION
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <!-- Col 1: outer 16px = inner 8px + padding 8px -->
+                  <div class="rounded-[16px] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] p-2 space-y-2">
+                    <div class="flex items-center justify-between px-1.5 pt-0.5">
+                      <span class="mono-label text-[var(--text-primary)]">TO DO</span>
+                      <span class="font-mono text-[10px] text-[var(--text-muted)]">2</span>
+                    </div>
+                    <div class="rounded-[8px] surface-elevated p-3 space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <span class="font-mono text-[10px] font-semibold text-[var(--accent-blue)]">MTG-1221</span>
+                        <span class="mono-label text-[9px]">MEETING MCP</span>
+                      </div>
+                      <div class="text-xs font-semibold text-[var(--text-primary)]">
+                        Add quarterly CSV summary totals row
+                      </div>
+                    </div>
+                    <div class="rounded-[8px] surface-elevated p-3 space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <span class="font-mono text-[10px] font-semibold text-[#0284c7] dark:text-[#38bdf8]">VOICE-09</span>
+                        <span class="mono-label text-[9px]">ALEXA</span>
+                      </div>
+                      <div class="text-xs font-semibold text-[var(--text-primary)]">
+                        Prep sprint retro metrics before 3 PM
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Col 2 -->
+                  <div class="rounded-[16px] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] p-2 space-y-2">
+                    <div class="flex items-center justify-between px-1.5 pt-0.5">
+                      <span class="mono-label text-[var(--accent-brand-text)]">IN PROGRESS</span>
+                      <span class="font-mono text-[10px] text-[var(--text-muted)]">1</span>
+                    </div>
+                    <div class="rounded-[8px] border border-[var(--accent-brand)]/35 bg-[var(--surface-elevated)] shadow-[var(--shadow-border)] p-3 space-y-2">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-mono text-[10px] font-semibold text-[var(--accent-brand-text)]">BILL-204</span>
+                        <span class="inline-flex items-center gap-1 rounded-full bg-[var(--accent-brand-soft)] px-2 py-0.5 font-mono text-[9px] font-semibold text-[var(--accent-brand-text)]">
+                          <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-brand)] live-indicator"></span>
+                          DEVIN
+                        </span>
+                      </div>
+                      <div class="text-xs font-semibold text-[var(--text-primary)]">
+                        Fix PDF currency alignment on multi-tax invoices
+                      </div>
+                      <div class="border-t border-[var(--border-subtle)] pt-2 text-[11px] text-[var(--text-secondary)]">
+                        Playbook: <strong class="text-[var(--text-primary)]">Bugfix + E2E</strong> · Opened PR #418 with screenshots.
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Col 3 -->
+                  <div class="rounded-[16px] bg-[var(--surface-subtle)] border border-[var(--border-subtle)] p-2 space-y-2">
+                    <div class="flex items-center justify-between px-1.5 pt-0.5">
+                      <span class="mono-label text-[var(--accent-emerald)]">DONE</span>
+                      <span class="font-mono text-[10px] text-[var(--text-muted)]">1</span>
+                    </div>
+                    <div class="rounded-[8px] surface-elevated p-3 space-y-2">
+                      <div class="flex items-center justify-between">
+                        <span class="font-mono text-[10px] font-semibold text-[var(--accent-emerald)]">PR #412</span>
+                        <span class="rounded-full bg-[var(--accent-emerald-soft)] px-2 py-0.5 font-mono text-[9px] font-bold text-[var(--accent-emerald)]">
+                          MERGED
+                        </span>
+                      </div>
+                      <div class="text-xs font-semibold text-[var(--text-primary)]">
+                        Fix mobile cart checkout spacing
+                      </div>
+                      <div class="mono-label text-[var(--accent-emerald)]">AUTO-LINKED TO DEC 22</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PANEL 3: SLACK APP -->
+              <div data-hero-panel="slack" hidden class="hero-panel space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="mono-label">SLACK BOT · COMMANDS, APPROVALS &amp; AUTO-UPDATES</div>
+                    <h2 class="text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                      Approve, log &amp; post standups inside Slack
+                    </h2>
+                  </div>
+                  <span
+                    class="rounded-full bg-[var(--accent-emerald-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--accent-emerald)]"
+                  >
+                    /trackerdo READY
+                  </span>
+                </div>
+
+                <div class="rounded-[12px] surface-elevated p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[var(--accent-brand)] text-white text-xs font-bold">
+                        TD
+                      </span>
+                      <div>
+                        <div class="text-xs font-bold text-[var(--text-primary)]">
+                          TrackerDo <span class="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--text-muted)]">APP</span>
+                        </div>
+                        <div class="font-mono text-[10px] text-[var(--text-muted)]">
+                          DM Approval Request · 09:28 AM
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      id="hero-slack-status"
+                      class="rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-300"
+                    >
+                      PENDING APPROVAL
+                    </span>
+                  </div>
+
+                  <div class="border-l-2 border-[var(--accent-brand)] pl-3 space-y-1.5 text-xs text-[var(--text-secondary)]">
+                    <div class="font-semibold text-[var(--text-primary)]">
+                      Launch Devin AI Fix for BILL-204 (Invoice PDF alignment)
+                    </div>
+                    <p>
+                      Triggered from <code class="font-mono text-[11px] text-[var(--accent-brand-text)]">/trackerdo devin BILL-204</code> with 2 linked PRs &amp; personal task notes.
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      id="hero-slack-approve"
+                      type="button"
+                      class="rounded-[8px] bg-[var(--btn-success-bg)] hover:opacity-90 px-3 py-1.5 text-xs font-semibold text-[var(--btn-success-fg)] transition-opacity cursor-pointer"
+                    >
+                      Approve &amp; Launch
+                    </button>
+                    <button
+                      id="hero-slack-changes"
+                      type="button"
+                      class="rounded-[8px] surface-card px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                    >
+                      Request Changes
+                    </button>
+                    <span class="text-[11px] text-[var(--text-muted)]">
+                      Updates in place inside Slack &amp; TrackerDo
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PANEL 4: AI BRAIN -->
+              <div data-hero-panel="brain" hidden class="hero-panel space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="mono-label">WORKLOG + TASK + LIVE MCP MEMORY</div>
+                    <h2 class="text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                      AI Brain &amp; Connected MCP Search
+                    </h2>
+                  </div>
+                  <span
+                    class="rounded-full bg-[var(--accent-brand-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--accent-brand-text)]"
+                  >
+                    DATE-CITED PROOF
+                  </span>
+                </div>
+
+                <div class="rounded-[12px] obsidian-panel p-4 sm:p-5 space-y-3.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="mono-label text-white/55">PROMPT</span>
+                    <span class="font-mono text-[10px] text-[#6ee7b7]">3 LOGS · 1 LIVE MCP</span>
+                  </div>
+                  <p class="font-mono text-xs sm:text-[13px] text-white">
+                    &ldquo;Draft my standup from yesterday&rsquo;s linked PRs and meeting notes.&rdquo;
+                  </p>
+                  <div class="border-t border-white/10 pt-3 space-y-2 text-xs text-white/85 leading-relaxed">
+                    <p>
+                      <strong class="text-white">Yesterday:</strong> Shipped checkout spacing in
+                      <span class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-[#6ee7b7]">PR #412</span>,
+                      merged invoice PDF fixes (<span class="font-mono text-[#c4b5fd]">BILL-204</span>), and logged 7.5h.
+                    </p>
+                    <p>
+                      <strong class="text-white">Today:</strong> Review Devin&rsquo;s PR #418 and confirm Q4 release timeline from Product Sync MCP.
+                    </p>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      <span class="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[10px] text-white/85">
+                        DEC 21 · 7.5H
+                      </span>
+                      <span class="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[10px] text-white/85">
+                        PR #412 MERGED
+                      </span>
+                      <span class="rounded-full bg-[#6ee7b7]/15 px-2.5 py-0.5 font-mono text-[10px] text-[#6ee7b7]">
+                        MCP · LIVE
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,7 @@
+{
+  "extends": "@trackerdo/config-ts/base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["alchemy.run.ts", "src/**/*.ts"]
+}

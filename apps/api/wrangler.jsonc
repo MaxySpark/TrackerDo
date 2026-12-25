@@ -1,0 +1,70 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "trackerdo-api",
+  "main": "src/index.ts",
+  "workers_dev": true,
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "BETTER_AUTH_URL": "http://127.0.0.1:8787",
+    "WEB_APP_ORIGIN": "http://127.0.0.1:5173",
+    "EMAIL_FROM_ADDRESS": "noreply@example.com",
+    "EMAIL_FROM_NAME": "TrackerDo"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "trackerdo-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/db/migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSION_KV",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "ASSETS_BUCKET",
+      "bucket_name": "trackerdo-assets"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "INGEST_QUEUE",
+        "queue": "trackerdo-ingest-queue"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "trackerdo-ingest-queue",
+        "max_batch_size": 10,
+        "max_batch_timeout": 1
+      }
+    ]
+  },
+  "triggers": {
+    "crons": ["*/15 * * * *", "0 17 * * FRI"]
+  },
+  "workflows": [
+    {
+      "name": "trackerdo-task-sync",
+      "binding": "TASK_SYNC_WORKFLOW",
+      "class_name": "TaskSyncWorkflow"
+    },
+    {
+      "name": "trackerdo-worklog-index",
+      "binding": "WORKLOG_INDEX_WORKFLOW",
+      "class_name": "WorklogIndexWorkflow"
+    }
+  ]
+}

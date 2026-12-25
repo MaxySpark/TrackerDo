@@ -1,0 +1,8 @@
+{
+  "extends": "@trackerdo/config-ts/react.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

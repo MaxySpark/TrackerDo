@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="1024" height="1024" fill="none" role="img" aria-label="TrackerDo Slack App icon">
+  <!-- Full-bleed brand violet background (no rounded corners so Slack's mask never shows white corners) -->
+  <rect width="128" height="128" fill="#6647f0" />
+  <!-- Mint entry bar: the logged item ("Tracker") -->
+  <path d="M30 45H56" stroke="#6ee7b7" stroke-width="14" stroke-linecap="round" />
+  <!-- Bold check: the finished item ("Do") -->
+  <path d="M30 73L48 91L98 37" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

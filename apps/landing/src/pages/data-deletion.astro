@@ -1,0 +1,177 @@
+---
+import LegalLayout from "../layouts/LegalLayout.astro";
+
+const toc = [
+  { id: "overview", label: "1. Your Control Over Your Data" },
+  { id: "request-deletion", label: "2. Request Full Account Deletion" },
+  { id: "disconnect-integrations", label: "3. Disconnect Integrations" },
+  { id: "what-is-deleted", label: "4. What Gets Permanently Deleted" },
+  { id: "timeline", label: "5. Verification & Timeline" },
+  { id: "exceptions", label: "6. Backups & Legal Exceptions" },
+  { id: "contact", label: "7. Direct Support Contact" },
+];
+---
+
+<LegalLayout
+  title="Data Deletion Policy | TrackerDo"
+  description="Step-by-step instructions to disconnect integrations (Slack, GitHub, Jira, Spotify, Alexa, Devin, Google Tasks) or permanently delete your TrackerDo account and data."
+  eyebrow="DATA DELETION & REVOCATION"
+  heading="Data Deletion Policy"
+  summary="You are always in control of your workspace data. Follow the steps below to disconnect third-party apps immediately or request permanent deletion of your TrackerDo account and all associated records."
+  lastUpdated="December 23, 2026"
+  currentPath="/data-deletion"
+  toc={toc}
+>
+  <!-- Direct Action Banner -->
+  <div
+    class="not-prose mb-8 rounded-[14px] border border-[var(--accent-brand)]/25 bg-[var(--accent-brand-soft)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+  >
+    <div class="space-y-1">
+      <div class="mono-label text-[var(--accent-brand-text)]">FAST ACCOUNT &amp; DATA DELETION</div>
+      <div class="text-base font-bold text-[var(--text-primary)]">
+        Send a deletion request to info@trackerdo.com
+      </div>
+      <p class="text-xs text-[var(--text-secondary)] m-0 leading-relaxed">
+        We acknowledge requests within 48 hours and permanently erase your account and workspace
+        data within 14 days (and always within 30 days).
+      </p>
+    </div>
+    <a
+      href="mailto:info@trackerdo.com?subject=TrackerDo%20Data%20Deletion%20Request&body=Hello%20TrackerDo%20Team%2C%0A%0APlease%20permanently%20delete%20my%20TrackerDo%20account%20and%20all%20associated%20workspace%20data.%0A%0AAccount%20Email%3A%20%0AScope%20(Personal%20Account%20%2F%20Organization%20Workspace)%3A%20%0AOptional%20Notes%3A%20"
+      class="shrink-0 inline-flex h-10 items-center justify-center gap-2 rounded-[8px] bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-fg)] px-4 text-xs font-semibold transition-colors"
+    >
+      <span>Request Data Deletion</span>
+    </a>
+  </div>
+
+  <h2 id="overview">1. Your Control Over Your Data</h2>
+  <p>
+    TrackerDo respects your right to remove your data cleanly
+    and completely. Whether you want to disconnect a single integration (such as Slack, Google
+    Tasks, Spotify, or Amazon Alexa) or permanently erase your entire account, this page explains
+    how deletion works and what happens to every category of data.
+  </p>
+
+  <h2 id="request-deletion">2. How to Request Full Account &amp; Data Deletion</h2>
+  <ol>
+    <li>
+      <strong>Optional (export first):</strong> Before requesting deletion, you may
+      download your monthly worklogs and leave history as CSV or Excel (<code>.xlsx</code>) files
+      from <strong>Analytics &amp; Exports</strong> inside TrackerDo.
+    </li>
+    <li>
+      <strong>Send a deletion email:</strong> Email{" "}
+      <a href="mailto:info@trackerdo.com?subject=TrackerDo%20Data%20Deletion%20Request">
+        info@trackerdo.com
+      </a>{" "}
+      from the email address registered on your TrackerDo account with the subject line
+      <code>TrackerDo Data Deletion Request</code>.
+    </li>
+    <li>
+      <strong>Specify your scope:</strong> Let us know whether you want to delete:
+      <ul>
+        <li>Your personal TrackerDo account and all personal data,</li>
+        <li>A specific connected integration&rsquo;s synced data (e.g., Slack, Alexa, or GitHub), or</li>
+        <li>An entire Organization / Team workspace (if you are the workspace owner).</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h2 id="disconnect-integrations">3. Self-Service Integration Disconnection &amp; OAuth Revocation</h2>
+  <p>
+    You can immediately stop syncing and delete stored credentials for any connected app directly
+    inside TrackerDo by opening <strong>Integrations</strong> and clicking
+    <strong>Disconnect</strong> on the relevant connector. You can also revoke access from the
+    provider side at any time:
+  </p>
+  <ul>
+    <li>
+      <strong>Slack App:</strong> Disconnect inside TrackerDo (removes your Slack user link,
+      auto-update schedules, and stored tokens) and optionally remove the TrackerDo app from your
+      Slack workspace settings.
+    </li>
+    <li>
+      <strong>GitHub &amp; Jira Cloud:</strong> Disconnect inside TrackerDo and revoke the OAuth app
+      or personal access token from your GitHub or Atlassian account security settings.
+    </li>
+    <li>
+      <strong>Google Sign-In &amp; Google Tasks:</strong> Disconnect inside TrackerDo and revoke
+      access in your Google Account &rarr; <em>Security &rarr; Third-party apps with account access</em>.
+    </li>
+    <li>
+      <strong>Spotify Focus:</strong> Disconnect inside TrackerDo and revoke TrackerDo from your
+      Spotify Account &rarr; <em>Manage Apps</em> page.
+    </li>
+    <li>
+      <strong>Amazon Alexa:</strong> Unlink the TrackerDo skill in the Amazon Alexa mobile app or
+      disconnect it inside TrackerDo&rsquo;s Alexa settings drawer.
+    </li>
+    <li>
+      <strong>Devin AI &amp; Custom MCP Servers:</strong> Disconnect inside TrackerDo to remove
+      stored credentials and halt any further background syncs or sessions.
+    </li>
+  </ul>
+
+  <h2 id="what-is-deleted">4. What Gets Permanently Deleted</h2>
+  <p>
+    When we process a full account deletion request, we permanently erase all personal records tied
+    to your user account, including:
+  </p>
+  <ul>
+    <li>User profile, authentication credentials, active sessions, and linked OAuth accounts.</li>
+    <li>All daily worklogs, rich text notes, checklists, logged hours, mood check-ins, leave records, and private tomorrow carry-over notes.</li>
+    <li>Synced external tasks, cross-source task links, linked GitHub PR records, personal task comments, and uploaded screenshots or cached export files.</li>
+    <li>Search indexes and cached AI Brain lookup artifacts associated with your account.</li>
+    <li>Connected integration records, encrypted OAuth/API credentials, Slack user links, scheduled Slack auto-updates, approval requests, Alexa links, and Spotify Focus preferences.</li>
+    <li>Devin session logs, background run history, scheduled personal agents, agent run logs, and in-app notifications.</li>
+  </ul>
+  <p>
+    <em>Browser-local preferences:</em> Machine-local settings (such as theme, font zoom scale, and
+    Mochi position) are stored only in your browser&rsquo;s <code>localStorage</code> and can be
+    cleared anytime via your browser settings.
+  </p>
+
+  <h2 id="timeline">5. Verification &amp; Completion Timeline</h2>
+  <ul>
+    <li>
+      <strong>Identity verification:</strong> To prevent unauthorized deletion, we verify that the
+      request comes from the email address associated with the TrackerDo account (or confirm via a
+      verification reply to that address).
+    </li>
+    <li>
+      <strong>Acknowledgment:</strong> Within <strong>48 business hours</strong> of receiving your
+      email.
+    </li>
+    <li>
+      <strong>Permanent deletion:</strong> Completed within <strong>14 calendar days</strong> (and
+      no later than 30 days) from verification, followed by a written confirmation email once
+      erasure is complete.
+    </li>
+  </ul>
+
+  <h2 id="exceptions">6. Backups &amp; Legal Exceptions</h2>
+  <ul>
+    <li>
+      <strong>Encrypted backups:</strong> Deleted data is removed from live production databases
+      immediately upon erasure and purged from automated rolling disaster-recovery backups on their
+      normal expiration cycle (typically within 30 days).
+    </li>
+    <li>
+      <strong>Shared team artifacts:</strong> If you participated in an Organization workspace,
+      messages already posted to external Slack channels remain in your team&rsquo;s Slack workspace
+      under your Slack administrator&rsquo;s retention policy.
+    </li>
+    <li>
+      <strong>Legal obligations:</strong> Minimal correspondence logs confirming your deletion
+      request may be retained where required for security, fraud prevention, or legal compliance.
+    </li>
+  </ul>
+
+  <h2 id="contact">7. Direct Support &amp; Privacy Contact</h2>
+  <p>
+    For any question regarding your data, integration permissions, or deletion status, reach
+    TrackerDo directly at{" "}
+    <a href="mailto:info@trackerdo.com">info@trackerdo.com</a>. See also our{" "}
+    <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>.
+  </p>
+</LegalLayout>

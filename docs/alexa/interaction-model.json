@@ -1,0 +1,298 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "tracker buddy",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.YesIntent",
+          "samples": ["yes", "yes delegate it", "yes go ahead", "confirm", "do it"]
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": ["no", "no cancel", "never mind", "skip it"]
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "PairAccountIntent",
+          "slots": [
+            {
+              "name": "code",
+              "type": "AMAZON.NUMBER"
+            }
+          ],
+          "samples": [
+            "pair code {code}",
+            "pair with code {code}",
+            "pair {code}",
+            "link code {code}",
+            "link with code {code}",
+            "link my account with code {code}",
+            "connect code {code}",
+            "code {code}"
+          ]
+        },
+        {
+          "name": "GetSummaryIntent",
+          "slots": [
+            {
+              "name": "mode",
+              "type": "SUMMARY_MODE"
+            }
+          ],
+          "samples": [
+            "summary",
+            "my summary",
+            "task summary",
+            "tasks summary",
+            "daily summary",
+            "today's summary",
+            "work summary",
+            "standup",
+            "my standup",
+            "daily standup",
+            "{mode}",
+            "my {mode}",
+            "for my summary",
+            "for summary",
+            "for task summary",
+            "for my task summary",
+            "for daily summary",
+            "for {mode}",
+            "for my {mode}",
+            "get my summary",
+            "get summary",
+            "get task summary",
+            "give me my summary",
+            "give me my daily summary",
+            "give me task summary",
+            "give me a summary",
+            "give me my {mode}",
+            "read my {mode}",
+            "what is my summary",
+            "what is on my plate today",
+            "what do I have today",
+            "brief me for today",
+            "briefing"
+          ]
+        },
+        {
+          "name": "ListTasksIntent",
+          "slots": [
+            {
+              "name": "priority",
+              "type": "PRIORITY_TYPE"
+            }
+          ],
+          "samples": [
+            "tasks",
+            "my tasks",
+            "open tasks",
+            "list tasks",
+            "list my tasks",
+            "show my tasks",
+            "what are my tasks",
+            "what are my open tasks",
+            "read my tasks",
+            "{priority} tasks",
+            "{priority} priority tasks",
+            "list my {priority} tasks",
+            "show my {priority} tasks",
+            "what are my {priority} priority tasks"
+          ]
+        },
+        {
+          "name": "AddTaskIntent",
+          "slots": [
+            {
+              "name": "taskTitle",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "add a task {taskTitle}",
+            "add task {taskTitle}",
+            "create a task {taskTitle}",
+            "create task {taskTitle}",
+            "remind me to {taskTitle}"
+          ]
+        },
+        {
+          "name": "CompleteTaskIntent",
+          "slots": [
+            {
+              "name": "taskTitle",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "complete task {taskTitle}",
+            "mark {taskTitle} as done",
+            "finish task {taskTitle}",
+            "close task {taskTitle}"
+          ]
+        },
+        {
+          "name": "LogWorkIntent",
+          "slots": [
+            {
+              "name": "hours",
+              "type": "AMAZON.NUMBER"
+            },
+            {
+              "name": "note",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "log {hours} hours",
+            "add {hours} hours",
+            "log work {note}",
+            "log hours {note}",
+            "add to my worklog {note}",
+            "record work {note}",
+            "update my worklog {note}"
+          ]
+        },
+        {
+          "name": "SyncSourcesIntent",
+          "slots": [
+            {
+              "name": "source",
+              "type": "SOURCE_PROVIDER"
+            }
+          ],
+          "samples": [
+            "sync",
+            "sync now",
+            "sync all",
+            "sync sources",
+            "sync my sources",
+            "sync tasks",
+            "sync my tasks",
+            "refresh my tasks",
+            "refresh tasks",
+            "pull latest tasks",
+            "sync {source}",
+            "sync my {source}",
+            "refresh {source}"
+          ]
+        },
+        {
+          "name": "DelegateToDevinIntent",
+          "slots": [
+            {
+              "name": "taskTitle",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "delegate {taskTitle} to devin",
+            "send {taskTitle} to devin",
+            "assign {taskTitle} to devin",
+            "have devin work on {taskTitle}",
+            "ask devin to {taskTitle}",
+            "hand off {taskTitle} to devin"
+          ]
+        },
+        {
+          "name": "DevinStatusIntent",
+          "samples": [
+            "devin",
+            "devin status",
+            "devin update",
+            "devin updates",
+            "devin sessions",
+            "what is devin working on",
+            "what is devin doing",
+            "check devin status",
+            "check on devin",
+            "how is devin doing",
+            "list my devin sessions"
+          ]
+        },
+        {
+          "name": "AskBrainIntent",
+          "slots": [
+            {
+              "name": "question",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "ask brain {question}",
+            "search {question}",
+            "find {question}",
+            "what did I do about {question}"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "name": "PRIORITY_TYPE",
+          "values": [
+            { "name": { "value": "urgent", "synonyms": ["critical", "p0", "blocker"] } },
+            { "name": { "value": "high", "synonyms": ["important", "p1"] } },
+            { "name": { "value": "medium", "synonyms": ["normal", "p2"] } },
+            { "name": { "value": "low", "synonyms": ["minor", "p3"] } }
+          ]
+        },
+        {
+          "name": "SUMMARY_MODE",
+          "values": [
+            {
+              "name": {
+                "value": "summary",
+                "synonyms": [
+                  "daily summary",
+                  "task summary",
+                  "tasks summary",
+                  "work summary",
+                  "today's summary",
+                  "briefing",
+                  "overview",
+                  "status"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "standup",
+                "synonyms": ["stand up", "standup draft", "daily standup"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SOURCE_PROVIDER",
+          "values": [
+            { "name": { "value": "github", "synonyms": ["git hub", "pull requests", "prs"] } },
+            { "name": { "value": "jira", "synonyms": ["jira cloud", "tickets"] } },
+            { "name": { "value": "gtasks", "synonyms": ["google tasks", "google"] } },
+            { "name": { "value": "mcp", "synonyms": ["meetings", "custom mcp"] } },
+            { "name": { "value": "devin", "synonyms": ["devin sessions"] } },
+            { "name": { "value": "all", "synonyms": ["everything", "all sources"] } }
+          ]
+        }
+      ]
+    }
+  }
+}

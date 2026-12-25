@@ -1,0 +1,21 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "trackerdo-turbo-cache",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "TURBO_TOKEN": "trackerdo-local-cache-token"
+  },
+  "r2_buckets": [
+    {
+      "binding": "TURBO_CACHE_BUCKET",
+      "bucket_name": "trackerdo-turbo-cache"
+    }
+  ]
+}

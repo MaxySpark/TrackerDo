@@ -1,0 +1,162 @@
+---
+import LegalLayout from "../layouts/LegalLayout.astro";
+
+const toc = [
+  { id: "acceptance", label: "1. Acceptance of Terms" },
+  { id: "accounts", label: "2. Accounts & Workspaces" },
+  { id: "ownership", label: "3. Your Content & Ownership" },
+  { id: "acceptable-use", label: "4. Acceptable Use" },
+  { id: "third-party", label: "5. Third-Party Integrations" },
+  { id: "ai-automation", label: "6. AI & Automated Features" },
+  { id: "availability", label: "7. Availability & Changes" },
+  { id: "termination", label: "8. Termination & Deletion" },
+  { id: "disclaimers", label: "9. Disclaimers & Liability" },
+  { id: "contact", label: "10. Contact" },
+];
+---
+
+<LegalLayout
+  title="Terms of Service | TrackerDo"
+  description="Terms of Service governing your use of TrackerDo, including personal and team workspaces, third-party integrations, Slack App, Alexa voice, and AI features."
+  eyebrow="LEGAL & TERMS"
+  heading="Terms of Service"
+  summary="These Terms govern your access to and use of TrackerDo. You keep full ownership of everything you write in TrackerDo."
+  lastUpdated="December 23, 2026"
+  currentPath="/terms"
+  toc={toc}
+>
+  <h2 id="acceptance">1. Acceptance of Terms</h2>
+  <p>
+    These Terms of Service (&ldquo;Terms&rdquo;) form a binding agreement between you (and, if you
+    use TrackerDo on behalf of a company or organization, that entity) and
+    <strong>TrackerDo</strong> (&ldquo;TrackerDo&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;)
+    governing your use of <strong>TrackerDo</strong> at <code>trackerdo.com</code>,
+    <code>app.trackerdo.com</code>, our Slack App, Amazon Alexa skill, and related APIs (the
+    &ldquo;Service&rdquo;). By accessing or using the Service, you agree to these Terms and our{" "}
+    <a href="/privacy">Privacy Policy</a>.
+  </p>
+
+  <h2 id="accounts">2. Accounts &amp; Workspaces</h2>
+  <ul>
+    <li>
+      <strong>Eligibility &amp; accuracy:</strong> You must be at least 16 years old and provide
+      accurate registration information.
+    </li>
+    <li>
+      <strong>Account security:</strong> You are responsible for safeguarding your login
+      credentials, OAuth connections, and API tokens connected to your workspace, and for notifying
+      us promptly at <a href="mailto:info@trackerdo.com">info@trackerdo.com</a> if you suspect
+      unauthorized access.
+    </li>
+    <li>
+      <strong>Team workspaces:</strong> Organization owners and managers are responsible for
+      managing team membership, role permissions, Slack channel routing, and approval rules for
+      their workspace.
+    </li>
+  </ul>
+
+  <h2 id="ownership">3. Your Content &amp; Ownership</h2>
+  <p>
+    <strong>You retain 100% ownership of your content.</strong> All worklogs, task notes, comments,
+    uploaded images, exported spreadsheets, and team updates you submit to TrackerDo remain yours.
+    You grant TrackerDo a limited, non-exclusive license to host, process, index, transmit, and
+    display your content solely as necessary to provide, secure, and improve the Service for you.
+  </p>
+  <p>
+    All TrackerDo software, visual design, brand marks, Mochi artwork, and documentation remain the
+    intellectual property of TrackerDo.
+  </p>
+
+  <h2 id="acceptable-use">4. Acceptable Use</h2>
+  <p>When using TrackerDo, you agree not to:</p>
+  <ul>
+    <li>Use the Service for unlawful purposes, harassment, spam, or storing malicious code.</li>
+    <li>Attempt to bypass authentication, probe private endpoints, reverse-engineer rate limits, or disrupt service availability.</li>
+    <li>Connect third-party accounts, Slack channels, GitHub repositories, or MCP servers that you are not authorized to access.</li>
+    <li>Upload sensitive regulated data (such as payment card numbers or protected health records) unless explicitly agreed in writing.</li>
+  </ul>
+
+  <h2 id="third-party">5. Third-Party Integrations</h2>
+  <p>
+    TrackerDo integrates with third-party platforms including GitHub, Jira Cloud, Google Tasks,
+    Slack, Devin AI, Spotify, Amazon Alexa, and user-configured Custom MCP servers. Your use of
+    those services remains governed by their respective terms and privacy policies. TrackerDo is
+    not responsible for outages, rate limits, API changes, or data handling performed directly by
+    third-party providers outside TrackerDo.
+  </p>
+
+  <h2 id="ai-automation">6. AI Features, Approvals &amp; Automations</h2>
+  <p>
+    TrackerDo offers AI-powered summaries, standup drafts, task matching, Mochi coaching tips,
+    scheduled personal agents, and automated Slack or Devin workflows.
+  </p>
+  <ul>
+    <li>
+      <strong>Review AI outputs:</strong> AI-generated summaries, standup drafts, and coaching tips
+      are provided to assist your workflow and may occasionally be incomplete or inaccurate. You are
+      responsible for reviewing drafts before sharing them externally or relying on them for payroll
+      or client billing.
+    </li>
+    <li>
+      <strong>Automated actions:</strong> When you enable scheduled Slack channel posts, Alexa
+      delegation, or Devin AI launches, you are responsible for configuring approval gates and
+      verifying automated actions meet your team&rsquo;s policies.
+    </li>
+    <li>
+      <strong>Wellness features:</strong> Mochi&rsquo;s hydration reminders, micro-break prompts,
+      and guided breathing exercises are lightweight productivity aids and do not constitute medical
+      or mental health advice.
+    </li>
+  </ul>
+
+  <h2 id="availability">7. Service Availability &amp; Changes</h2>
+  <p>
+    We strive to keep TrackerDo fast, reliable, and continuously improving. We may add, refine, or
+    retire features, adjust usage limits, or perform maintenance with reasonable notice where
+    practical. If we introduce paid tiers or change pricing for a plan you subscribe to, we will
+    provide advance notice before any charge applies.
+  </p>
+
+  <h2 id="termination">8. Termination &amp; Data Deletion</h2>
+  <p>
+    You may stop using TrackerDo and request permanent deletion of your account and data at any
+    time by following our <a href="/data-deletion">Data Deletion Policy</a> or emailing{" "}
+    <a href="mailto:info@trackerdo.com">info@trackerdo.com</a>. We may suspend or terminate
+    accounts that materially violate these Terms or pose a security risk to the Service or other
+    users.
+  </p>
+
+  <h2 id="disclaimers">9. Disclaimers &amp; Limitation of Liability</h2>
+  <p>
+    THE SERVICE IS PROVIDED ON AN &ldquo;AS IS&rdquo; AND &ldquo;AS AVAILABLE&rdquo; BASIS WITHOUT
+    WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR
+    PURPOSE, OR NON-INFRINGEMENT.
+  </p>
+  <p>
+    TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, TRACKERDO SHALL NOT BE LIABLE FOR ANY
+    INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS,
+    DATA, OR BUSINESS OPPORTUNITY ARISING FROM YOUR USE OF THE SERVICE. OUR AGGREGATE LIABILITY FOR
+    ANY CLAIM RELATED TO THE SERVICE SHALL NOT EXCEED THE AMOUNT YOU PAID US IN THE TWELVE (12)
+    MONTHS PRECEDING THE CLAIM, OR USD $100 IF YOU USE THE SERVICE FREE OF CHARGE.
+  </p>
+
+  <h2 id="contact">10. Changes &amp; Contact</h2>
+  <p>
+    We may update these Terms from time to time. Material changes will be reflected by updating the
+    &ldquo;Last Updated&rdquo; date above and, where appropriate, notifying you in the app or by
+    email. For any questions about these Terms, contact us at:
+  </p>
+  <ul>
+    <li>
+      <strong>Email:</strong>{" "}
+      <a href="mailto:info@trackerdo.com">info@trackerdo.com</a>
+    </li>
+    <li>
+      <strong>Website:</strong> TrackerDo (
+      <a href="https://trackerdo.com" target="_blank" rel="noopener noreferrer">
+        trackerdo.com
+      </a>
+      )
+    </li>
+  </ul>
+</LegalLayout>

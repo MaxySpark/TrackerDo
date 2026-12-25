@@ -1,0 +1,32 @@
+{
+  "name": "@trackerdo/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --local",
+    "db:migrate:local": "wrangler d1 migrations apply trackerdo-db --local",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.148",
+    "@ai-sdk/openai-compatible": "^3.0.102",
+    "@polar-sh/sdk": "^1.9.0",
+    "@trackerdo/api-contract": "workspace:*",
+    "@trackerdo/db": "workspace:*",
+    "@trackerdo/domain": "workspace:*",
+    "@trackerdo/integrations": "workspace:*",
+    "ai": "^7.1.17",
+    "better-auth": "^1.4.18",
+    "drizzle-orm": "^0.45.4",
+    "effect": "~4.2.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261208.1",
+    "@trackerdo/config-ts": "workspace:*",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.172.1"
+  }
+}

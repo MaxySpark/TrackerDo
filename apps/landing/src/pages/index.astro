@@ -1,0 +1,383 @@
+---
+import AiBrainTheater from "../components/AiBrainTheater.astro";
+import CapabilitiesSection from "../components/CapabilitiesSection.astro";
+import DemoVideoSection from "../components/DemoVideoSection.astro";
+import EcosystemStrip from "../components/EcosystemStrip.astro";
+import Footer from "../components/Footer.astro";
+import HeroStage from "../components/HeroStage.astro";
+import MochiShowcase from "../components/MochiShowcase.astro";
+import Navbar from "../components/Navbar.astro";
+import PersonasAndCta from "../components/PersonasAndCta.astro";
+import PricingSection from "../components/PricingSection.astro";
+import SlackAppShowcase from "../components/SlackAppShowcase.astro";
+import Layout from "../layouts/Layout.astro";
+
+const webAppUrl =
+  import.meta.env.PUBLIC_WEB_APP_URL ||
+  (import.meta.env.PROD ? "https://app.trackerdo.com" : "http://localhost:5173");
+---
+
+<Layout>
+  <Navbar webAppUrl={webAppUrl} currentPath="/" />
+
+  <main>
+    <HeroStage webAppUrl={webAppUrl} />
+    <EcosystemStrip />
+    <DemoVideoSection webAppUrl={webAppUrl} />
+    <CapabilitiesSection />
+    <SlackAppShowcase />
+    <AiBrainTheater webAppUrl={webAppUrl} />
+    <MochiShowcase />
+    <PersonasAndCta webAppUrl={webAppUrl}>
+      <PricingSection slot="before-cta" webAppUrl={webAppUrl} />
+    </PersonasAndCta>
+  </main>
+
+  <Footer webAppUrl={webAppUrl} />
+
+  <script>
+    const trackLandingEvent = (
+      event: string,
+      params: Record<string, string | number | boolean> = {},
+    ) => {
+      try {
+        const w = window as Window & { dataLayer?: Array<Record<string, unknown>> };
+        w.dataLayer = w.dataLayer || [];
+        w.dataLayer.push({ event, ...params });
+      } catch {
+        // Ignore analytics runtime errors
+      }
+    };
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canHover = window.matchMedia("(hover: hover)").matches;
+
+    // 1. Gentle scroll reveal choreography
+    const revealNodes = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+      revealNodes.forEach((node) => node.classList.add("is-visible"));
+    } else {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.1, rootMargin: "0px 0px -32px 0px" },
+      );
+      revealNodes.forEach((node) => observer.observe(node));
+    }
+
+    // 2. Hero workspace stage tabs (synced with left sidebar nav)
+    const heroTabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".hero-tab-btn"));
+    const heroNavItems = Array.from(document.querySelectorAll<HTMLButtonElement>(".hero-nav-item"));
+    const heroPanels = Array.from(document.querySelectorAll<HTMLElement>(".hero-panel"));
+
+    const selectHeroTab = (tabId: string) => {
+      heroTabBtns.forEach((btn) => {
+        const active = btn.dataset.heroTab === tabId;
+        btn.setAttribute("aria-selected", String(active));
+        btn.classList.toggle("bg-[var(--surface-elevated)]", active);
+        btn.classList.toggle("text-[var(--text-primary)]", active);
+        btn.classList.toggle("shadow-[var(--shadow-border)]", active);
+        btn.classList.toggle("text-[var(--text-secondary)]", !active);
+      });
+      heroNavItems.forEach((item) => {
+        const active = item.dataset.heroTab === tabId;
+        item.classList.toggle("bg-[var(--btn-primary-bg)]", active);
+        item.classList.toggle("text-[var(--btn-primary-fg)]", active);
+        item.classList.toggle("font-semibold", active);
+        item.classList.toggle("text-[var(--text-secondary)]", !active);
+        item.classList.toggle("font-medium", !active);
+      });
+      heroPanels.forEach((panel) => {
+        panel.hidden = panel.dataset.heroPanel !== tabId;
+      });
+    };
+
+    [...heroTabBtns, ...heroNavItems].forEach((el) => {
+      el.addEventListener("click", () => {
+        const target = el.dataset.heroTab;
+        if (target) {
+          selectHeroTab(target);
+          trackLandingEvent("demo_interaction", { demo_widget: "hero_tab", value: target });
+        }
+      });
+    });
+
+    // 3. Hero checklist & Link Task interaction
+    const checkRows = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-demo-check]"));
+    const checkCountEl = document.getElementById("hero-checklist-count");
+    const syncChecklistCount = () => {
+      const done = checkRows.filter((row) => row.getAttribute("aria-pressed") === "true").length;
+      if (checkCountEl) {
+        checkCountEl.textContent = `${done} OF ${checkRows.length} COMPLETE`;
+      }
+    };
+
+    checkRows.forEach((row) => {
+      row.addEventListener("click", () => {
+        const nextChecked = row.getAttribute("aria-pressed") !== "true";
+        row.setAttribute("aria-pressed", String(nextChecked));
+        const box = row.querySelector<HTMLElement>("[data-check-box]");
+        if (box) {
+          box.classList.toggle("bg-[var(--btn-success-bg)]", nextChecked);
+          box.classList.toggle("text-[var(--btn-success-fg)]", nextChecked);
+          box.classList.toggle("border", !nextChecked);
+          box.classList.toggle("border-[var(--border-strong)]", !nextChecked);
+          box.classList.toggle("bg-[var(--surface-card)]", !nextChecked);
+          box.classList.toggle("text-transparent", !nextChecked);
+        }
+        syncChecklistCount();
+      });
+    });
+
+    const linkTaskBtn = document.getElementById("demo-link-task-btn");
+    const hoursBadge = document.getElementById("hero-hours-badge");
+    if (linkTaskBtn) {
+      linkTaskBtn.addEventListener("click", () => {
+        const linked = linkTaskBtn.getAttribute("aria-pressed") !== "true";
+        linkTaskBtn.setAttribute("aria-pressed", String(linked));
+        linkTaskBtn.textContent = linked ? "Linked ✓" : "Link Task";
+        linkTaskBtn.classList.toggle("bg-[var(--btn-success-bg)]", linked);
+        linkTaskBtn.classList.toggle("text-[var(--btn-success-fg)]", linked);
+        linkTaskBtn.classList.toggle("bg-[var(--btn-primary-bg)]", !linked);
+        linkTaskBtn.classList.toggle("text-[var(--btn-primary-fg)]", !linked);
+        if (hoursBadge) {
+          hoursBadge.textContent = linked ? "SAVED · 8.0H" : "SAVED · 7.5H";
+        }
+        trackLandingEvent("demo_interaction", {
+          demo_widget: "link_task",
+          value: linked ? "linked" : "unlinked",
+        });
+      });
+    }
+
+    // 4. Hero Slack approval quick buttons
+    const heroSlackStatus = document.getElementById("hero-slack-status");
+    const heroSlackApprove = document.getElementById("hero-slack-approve");
+    const heroSlackChanges = document.getElementById("hero-slack-changes");
+    if (heroSlackStatus && heroSlackApprove && heroSlackChanges) {
+      heroSlackApprove.addEventListener("click", () => {
+        heroSlackStatus.textContent = "APPROVED · DEVIN LAUNCHED";
+        heroSlackStatus.className =
+          "rounded-full bg-[var(--accent-emerald-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-emerald)]";
+      });
+      heroSlackChanges.addEventListener("click", () => {
+        heroSlackStatus.textContent = "CHANGES REQUESTED";
+        heroSlackStatus.className =
+          "rounded-full bg-[var(--accent-blue-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-blue)]";
+      });
+    }
+
+    // 5. Mochi 4-state interactive playground
+    const mochiBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".mochi-mode-btn"));
+    const mochiPanels = Array.from(document.querySelectorAll<HTMLElement>(".mochi-mode-panel"));
+    mochiBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mochiMode;
+        if (!mode) return;
+        mochiBtns.forEach((other) => {
+          const active = other === btn;
+          other.setAttribute("aria-selected", String(active));
+          other.classList.toggle("bg-[var(--btn-primary-bg)]", active);
+          other.classList.toggle("text-[var(--btn-primary-fg)]", active);
+          other.classList.toggle("bg-[var(--surface-subtle)]", !active);
+          other.classList.toggle("text-[var(--text-secondary)]", !active);
+        });
+        mochiPanels.forEach((panel) => {
+          panel.hidden = panel.dataset.mochiPanel !== mode;
+        });
+        trackLandingEvent("demo_interaction", { demo_widget: "mochi_mode", value: mode });
+      });
+    });
+
+    // 6. Slack App showcase tabs & live approval card interaction
+    const slackTabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".slack-tab-btn"));
+    const slackPanels = Array.from(document.querySelectorAll<HTMLElement>(".slack-panel"));
+    slackTabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tabId = btn.dataset.slackTab;
+        if (!tabId) return;
+        slackTabBtns.forEach((other) => {
+          const active = other === btn;
+          other.setAttribute("aria-selected", String(active));
+          other.classList.toggle("bg-[var(--btn-primary-bg)]", active);
+          other.classList.toggle("text-[var(--btn-primary-fg)]", active);
+          other.classList.toggle("text-[var(--text-secondary)]", !active);
+        });
+        slackPanels.forEach((panel) => {
+          panel.hidden = panel.dataset.slackPanel !== tabId;
+        });
+        trackLandingEvent("demo_interaction", { demo_widget: "slack_tab", value: tabId });
+      });
+    });
+
+    const slackBadge = document.getElementById("slack-demo-approval-badge");
+    const slackNote = document.getElementById("slack-demo-approval-note");
+    document.querySelectorAll<HTMLButtonElement>("[data-slack-decision]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const decision = btn.dataset.slackDecision;
+        if (!slackBadge || !slackNote || !decision) return;
+        if (decision === "approved") {
+          slackBadge.textContent = "APPROVED · EXECUTED";
+          slackBadge.className =
+            "rounded-full bg-[var(--accent-emerald-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-emerald)]";
+          slackNote.textContent =
+            "Approved in Slack. Devin session started and linked back to BILL-204.";
+        } else if (decision === "changes") {
+          slackBadge.textContent = "CHANGES REQUESTED";
+          slackBadge.className =
+            "rounded-full bg-[var(--accent-blue-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-blue)]";
+          slackNote.textContent =
+            "Requester notified in Slack and TrackerDo to revise scope before launching.";
+        } else {
+          slackBadge.textContent = "REJECTED";
+          slackBadge.className =
+            "rounded-full bg-red-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-red-700 dark:text-red-300";
+          slackNote.textContent =
+            "Request declined. Action stopped and audit timestamp recorded.";
+        }
+        trackLandingEvent("demo_interaction", { demo_widget: "slack_approval", value: decision });
+      });
+    });
+
+    // 7. Interactive 2-week worklog heatmap inspector
+    const heatmapCells = Array.from(document.querySelectorAll<HTMLButtonElement>(".heatmap-cell"));
+    const readoutTitle = document.querySelector<HTMLElement>("[data-readout-title]");
+    const readoutNote = document.querySelector<HTMLElement>("[data-readout-note]");
+    const selectHeatmapCell = (cell: HTMLButtonElement) => {
+      heatmapCells.forEach((c) => {
+        c.classList.remove("ring-2", "ring-[var(--text-primary)]", "ring-offset-1", "ring-offset-[var(--surface-subtle)]");
+      });
+      cell.classList.add("ring-2", "ring-[var(--text-primary)]", "ring-offset-1", "ring-offset-[var(--surface-subtle)]");
+      if (readoutTitle) {
+        readoutTitle.textContent = `${cell.dataset.heatmapDay} · ${cell.dataset.heatmapHours} · ${cell.dataset.heatmapTag}`;
+      }
+      if (readoutNote) {
+        readoutNote.textContent = cell.dataset.heatmapNote || "";
+      }
+    };
+    heatmapCells.forEach((cell) => {
+      cell.addEventListener("click", () => selectHeatmapCell(cell));
+      if (canHover) {
+        cell.addEventListener("mouseenter", () => selectHeatmapCell(cell));
+      }
+    });
+
+    // 8. AI Brain prompt switcher
+    const promptBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".brain-prompt-btn"));
+    const brainQuestion = document.getElementById("brain-question-text");
+    const brainBadge = document.getElementById("brain-answer-badge");
+    const brainAnswer = document.getElementById("brain-answer-text");
+    const brainCitations = document.getElementById("brain-citations");
+
+    promptBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        promptBtns.forEach((other) => {
+          const selected = other === btn;
+          other.setAttribute("aria-selected", String(selected));
+          other.classList.toggle("bg-white", selected);
+          other.classList.toggle("text-[#0b0d14]", selected);
+          other.classList.toggle("border-white", selected);
+          other.classList.toggle("bg-white/[0.06]", !selected);
+          other.classList.toggle("text-white/85", !selected);
+          other.classList.toggle("border-white/15", !selected);
+        });
+
+        const promptId = btn.dataset.brainPrompt || "unknown";
+        trackLandingEvent("demo_interaction", { demo_widget: "ai_prompt", value: promptId });
+
+        if (brainQuestion) brainQuestion.textContent = `“${btn.dataset.question || ""}”`;
+        if (brainBadge) brainBadge.textContent = btn.dataset.badge || "";
+        if (brainAnswer) brainAnswer.textContent = btn.dataset.summary || "";
+
+        if (brainCitations) {
+          let citations: string[] = [];
+          try {
+            citations = JSON.parse(btn.dataset.citations || "[]");
+          } catch {
+            citations = [];
+          }
+          brainCitations.replaceChildren();
+          citations.forEach((cite) => {
+            const chip = document.createElement("span");
+            chip.className =
+              "rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 font-mono text-[10px] font-semibold text-white/90";
+            chip.textContent = cite;
+            brainCitations.appendChild(chip);
+          });
+        }
+      });
+    });
+
+    // 7. Pricing Monthly / Yearly billing cadence toggle
+    const billingBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".billing-cycle-btn"));
+    const priceAmountEl = document.querySelector<HTMLElement>("[data-pricing-amount]");
+    const priceNoteEl = document.querySelector<HTMLElement>("[data-pricing-note]");
+
+    billingBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cycle = btn.dataset.billingCycle === "annual" ? "annual" : "monthly";
+        billingBtns.forEach((other) => {
+          const active = other === btn;
+          other.setAttribute("aria-checked", String(active));
+          other.classList.toggle("bg-[var(--surface-elevated)]", active);
+          other.classList.toggle("text-[var(--text-primary)]", active);
+          other.classList.toggle("shadow-[var(--shadow-border)]", active);
+          other.classList.toggle("text-[var(--text-secondary)]", !active);
+        });
+        if (priceAmountEl) {
+          priceAmountEl.textContent =
+            cycle === "annual"
+              ? priceAmountEl.dataset.annual || "$10/month"
+              : priceAmountEl.dataset.monthly || "$12/month";
+        }
+        if (priceNoteEl) {
+          priceNoteEl.textContent =
+            cycle === "annual"
+              ? priceNoteEl.dataset.annual || ""
+              : priceNoteEl.dataset.monthly || "";
+        }
+        trackLandingEvent("pricing_cycle_toggle", { cycle });
+      });
+    });
+
+    // 8. Demo video chapter seek buttons & MCP install copy
+    const demoVideo = document.getElementById("trackerdo-demo-video") as HTMLVideoElement | null;
+    document.querySelectorAll<HTMLButtonElement>(".demo-seek-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = Number(btn.dataset.demoSeek || 0);
+        if (demoVideo && Number.isFinite(sec)) {
+          demoVideo.currentTime = sec;
+          demoVideo.play().catch(() => {});
+          trackLandingEvent("demo_interaction", { demo_widget: "video_chapter", value: sec });
+        }
+      });
+    });
+
+    const copyMcpBtn = document.getElementById("copy-mcp-cmd-btn") as HTMLButtonElement | null;
+    const copyMcpLabel = document.getElementById("copy-mcp-cmd-label");
+    if (copyMcpBtn) {
+      copyMcpBtn.addEventListener("click", async () => {
+        const cmd = copyMcpBtn.dataset.mcpCmd || "";
+        if (!cmd) return;
+        try {
+          await navigator.clipboard.writeText(cmd);
+          if (copyMcpLabel) {
+            copyMcpLabel.textContent = "Copied!";
+            setTimeout(() => {
+              copyMcpLabel.textContent = "Copy";
+            }, 1800);
+          }
+          trackLandingEvent("demo_interaction", { demo_widget: "copy_mcp_command" });
+        } catch {
+          // Clipboard API unavailable
+        }
+      });
+    }
+  </script>
+</Layout>

@@ -1,0 +1,169 @@
+---
+interface Props {
+  webAppUrl: string;
+}
+
+const { webAppUrl } = Astro.props;
+
+const prompts = [
+  {
+    id: "mcp",
+    chip: "Search connected MCP",
+    question: "What release blockers came up in yesterday's Product Sync and linked PRs?",
+    badge: "LOCAL + LIVE MCP",
+    summary:
+      "Product Sync notes flagged multi-tax currency rounding on invoice PDFs (BILL-204). Devin opened PR #418 with verification screenshots, while mobile checkout spacing shipped in PR #412 (+184/-42).",
+    citations: ["DEC 21 · 7.5H", "BILL-204", "PR #418", "MEETING MCP · LIVE"],
+  },
+  {
+    id: "standup",
+    chip: "Date-aware standup",
+    question: "Draft my standup for Tuesday with clickable work links for Slack.",
+    badge: "STANDUP READY",
+    summary:
+      "Yesterday: Merged mobile checkout PR #412, closed BILL-204 invoice PDF export, and completed two 50m Spotify focus sprints (7.5h). Today: Review Devin PR #418 and share Q4 release checklist.",
+    citations: ["DEC 21 · 7.5H", "PR #412 MERGED", "DEVIN PR #418"],
+  },
+  {
+    id: "similar",
+    chip: "Find duplicate tasks",
+    question: "Are any Jira tickets overlapping with my GitHub PRs or meeting action items?",
+    badge: "2 SIMILAR PAIRS",
+    summary:
+      "Found 2 overlapping pairs across sources: Jira BILL-204 matches Meeting MCP item MTG-1218 (94% similarity), and GitHub PR #412 matches Google Task 'Mobile cart polish'. Ready for lossless 1-click merge.",
+    citations: ["BILL-204 + MTG-1218", "PR #412 + GTASK", "LOSSLESS MERGE"],
+  },
+  {
+    id: "hours",
+    chip: "Monthly hours & leave",
+    question: "Summarize my logged hours, focus sprints, and leave for December.",
+    badge: "TIMESHEET CHECK",
+    summary:
+      "You have logged 148.5h across 19 working days (including 14.5h of Spotify Focus Sprints), kept a 14-day logging streak, and took 0.5 day of casual leave on Dec 12. CSV and Excel exports are ready.",
+    citations: ["148.5H LOGGED", "14.5H FOCUS", "0.5D LEAVE"],
+  },
+];
+---
+
+<section id="ai-brain" class="py-10 sm:py-16">
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+    <div class="reveal obsidian-panel rounded-[22px] p-6 sm:p-10 lg:p-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <!-- Left Copy & Prompt Picker -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#6ee7b7]"></span>
+            <span class="mono-label text-white/80">AI BRAIN · WORKLOGS + TASKS + LIVE MCP</span>
+          </div>
+
+          <h2 class="text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-white">
+            Search months of worklogs and live MCP tools.
+          </h2>
+
+          <p class="text-sm sm:text-base text-[#b3bacd] leading-relaxed max-w-xl">
+            Query every daily log, Jira ticket, GitHub PR, and read-only tool on your connected MCP
+            servers. Generate date-scoped standups with work links or spot duplicate tasks to merge.
+          </p>
+
+          <div class="space-y-2.5">
+            <div class="mono-label text-white/55">TEST A PROMPT</div>
+            <div class="flex flex-wrap gap-2" role="tablist" aria-label="Sample AI Brain prompts">
+              {
+                prompts.map((item, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    data-brain-prompt={item.id}
+                    data-question={item.question}
+                    data-badge={item.badge}
+                    data-summary={item.summary}
+                    data-citations={JSON.stringify(item.citations)}
+                    aria-selected={idx === 0 ? "true" : "false"}
+                    class={`brain-prompt-btn rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors border cursor-pointer ${
+                      idx === 0
+                        ? "bg-white text-[#0b0d14] border-white"
+                        : "bg-white/[0.06] text-white/85 border-white/15 hover:bg-white/[0.12]"
+                    }`}
+                  >
+                    {item.chip}
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <a
+              href={webAppUrl}
+              data-ga-cta="open_ai_brain_trial"
+              data-ga-cta-location="ai_brain_section"
+              class="inline-flex h-10 items-center gap-2 rounded-[8px] bg-white ps-5 pe-[18px] text-sm font-semibold text-[#0b0d14] hover:bg-[#f3f5fa] active:scale-[0.985] transition-[background-color,transform] duration-150"
+            >
+              <span>Try AI Brain Free for 14 Days</span>
+              <svg
+                class="icon-svg h-4 w-4 rtl:-scale-x-100"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Interactive Console (concentric: outer 18px = inner 12px + padding 6px) -->
+        <div class="lg:col-span-6">
+          <div class="rounded-[18px] border border-white/10 bg-white/[0.04] p-1.5">
+            <div class="rounded-[12px] border border-white/10 bg-[#0b0e19] p-5 sm:p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="h-2 w-2 rounded-full bg-[#6ee7b7]"></span>
+                  <span class="mono-label text-white/70">AI BRAIN · GROUNDED MEMORY</span>
+                </div>
+                <span
+                  id="brain-answer-badge"
+                  class="rounded-full bg-[#6346e8] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white"
+                >
+                  {prompts[0].badge}
+                </span>
+              </div>
+
+              <div class="rounded-[10px] border border-white/10 bg-white/[0.04] px-4 py-3">
+                <div class="mono-label text-white/50 mb-1">YOUR QUESTION</div>
+                <p id="brain-question-text" class="font-mono text-xs sm:text-[13px] text-white">
+                  &ldquo;{prompts[0].question}&rdquo;
+                </p>
+              </div>
+
+              <div class="space-y-2.5 min-h-[112px]">
+                <div class="mono-label text-[#6ee7b7]">DATE-CITED ANSWER</div>
+                <p id="brain-answer-text" class="text-sm text-white/85 leading-relaxed">
+                  {prompts[0].summary}
+                </p>
+              </div>
+
+              <div class="border-t border-white/10 pt-4 space-y-2">
+                <div class="mono-label text-white/50">SOURCES &amp; CITATIONS</div>
+                <div id="brain-citations" class="flex flex-wrap gap-1.5">
+                  {
+                    prompts[0].citations.map((cite) => (
+                      <span class="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 font-mono text-[10px] font-semibold text-white/90">
+                        {cite}
+                      </span>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

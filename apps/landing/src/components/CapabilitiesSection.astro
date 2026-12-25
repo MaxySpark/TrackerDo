@@ -1,0 +1,355 @@
+---
+import { FEATURE_FLAGS } from "../lib/feature-flags";
+
+const teamEnabled = FEATURE_FLAGS.team;
+
+const heatmapDays = [
+  { day: "Dec 09", hours: "8.0h", tag: "Focused", level: 4, note: "API auth cleanup & code reviews" },
+  { day: "Dec 10", hours: "7.5h", tag: "Shipped", level: 3, note: "Linked BILL-201 + 2 GitHub PRs" },
+  { day: "Dec 11", hours: "8.5h", tag: "Deep Work", level: 4, note: "Invoice PDF export engine + 50m sprint" },
+  { day: "Dec 12", hours: "4.0h", tag: "Half Leave", level: 2, note: "Afternoon casual leave logged" },
+  { day: "Dec 13", hours: "0.0h", tag: "Weekend", level: 0, note: "Rest day" },
+  { day: "Dec 14", hours: "0.0h", tag: "Weekend", level: 0, note: "Rest day" },
+  { day: "Dec 15", hours: "8.0h", tag: "Shipped", level: 4, note: "Synced 6 Jira + Meeting MCP tasks" },
+  { day: "Dec 16", hours: "7.5h", tag: "Devin PR", level: 3, note: "Reviewed Devin PR #418 screenshots" },
+  { day: "Dec 17", hours: "8.0h", tag: "Shipped", level: 4, note: "Merged mobile cart spacing PR #412" },
+  { day: "Dec 18", hours: "7.5h", tag: "Focus", level: 3, note: "2x Spotify Focus Sprints logged" },
+  { day: "Dec 19", hours: "8.0h", tag: "Shipped", level: 4, note: "Slack approval rules & autopost" },
+  { day: "Dec 20", hours: "0.0h", tag: "Weekend", level: 0, note: "Rest day" },
+  { day: "Dec 21", hours: "0.0h", tag: "Weekend", level: 0, note: "Rest day" },
+  { day: "Dec 22", hours: "7.5h", tag: "Today", level: 4, note: "Finalizing Q4 launch summary" },
+];
+
+const levelClasses: Record<number, string> = {
+  0: "bg-[var(--surface-muted)] text-[var(--text-muted)]",
+  2: "bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]",
+  3: "bg-[var(--accent-brand-soft)] text-[var(--accent-brand-text)]",
+  4: "bg-[var(--accent-brand)] text-white",
+};
+---
+
+<section id="capabilities" class="py-20 sm:py-28">
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-12">
+    <div class="reveal max-w-2xl space-y-3">
+      <div class="mono-label text-[var(--accent-brand-text)]">BUILT FOR MULTI-DEVICE SHIPPING</div>
+      <h2
+        class="text-3xl sm:text-[44px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[var(--text-primary)]"
+      >
+        Coding agents, Remote MCP, isolated boards, and 1-click exports.
+      </h2>
+      <p class="text-base text-[var(--text-secondary)] leading-relaxed">
+        Kick off work from your laptop or phone, connect Claude Code or Cursor directly to your
+        worklog via MCP, and turn real progress into office or client updates.
+      </p>
+    </div>
+
+    <!-- Asymmetric 12-Col Architectural Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- ROW 1, CARD 1 (7 cols): T3 Code (Claude Code & Codex), Devin AI & Mobile Screenshots -->
+      <article
+        class="reveal surface-card surface-card-interactive lg:col-span-7 rounded-[18px] p-6 sm:p-7 flex flex-col justify-between gap-6"
+      >
+        <div class="space-y-2">
+          <div class="mono-label text-[var(--accent-brand-text)]">
+            CODING AGENTS · DESKTOP &amp; MOBILE
+          </div>
+          <h3 class="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+            Launch Claude Code, Codex (T3 Code) &amp; Devin — review screenshots anywhere.
+          </h3>
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed max-w-xl">
+            Dispatch any Kanban card to T3 Code (across your PCs) or Devin AI with linked PRs and
+            notes. Steer or queue follow-ups, inspect on-demand verification screenshots from
+            desktop or mobile, and auto-link merged PRs back to your daily log.
+          </p>
+        </div>
+
+        <!-- Concentric vignette: outer 14px = inner 8px + padding 6px -->
+        <div
+          class="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1.5 grid grid-cols-1 sm:grid-cols-3 gap-2"
+        >
+          <div class="rounded-[8px] surface-elevated p-3 space-y-1">
+            <div class="mono-label text-[var(--accent-brand-text)]">T3 CODE · MULTI-PC</div>
+            <div class="text-xs font-bold text-[var(--text-primary)]">Claude Code &amp; Codex</div>
+            <div class="text-[11px] text-[var(--text-muted)]">Plan mode · Steer · Queue</div>
+          </div>
+
+          <div class="rounded-[8px] obsidian-panel p-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="mono-label text-[#6ee7b7]">LIVE RUN + QA</span>
+              <span class="h-1.5 w-1.5 rounded-full bg-[#6ee7b7] live-indicator"></span>
+            </div>
+            <div class="text-xs font-semibold text-white">Verification Screenshots</div>
+            <div class="text-[11px] text-white/70">Viewable on mobile PWA</div>
+          </div>
+
+          <div class="rounded-[8px] surface-elevated p-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="mono-label text-[var(--accent-emerald)]">DEVIN + PR #418</span>
+              <span
+                class="rounded-full bg-[var(--accent-emerald-soft)] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[var(--accent-emerald)]"
+              >
+                LINKED
+              </span>
+            </div>
+            <div class="text-xs font-bold text-[var(--text-primary)]">Auto-reconciled</div>
+            <div class="text-[11px] text-[var(--text-muted)]">Ready for office update</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ROW 1, CARD 2 (5 cols): Remote MCP Server (Official Registry) -->
+      <article
+        id="remote-mcp"
+        class="reveal surface-card surface-card-interactive lg:col-span-5 rounded-[18px] p-6 sm:p-7 flex flex-col justify-between gap-6 scroll-mt-24 border border-[var(--accent-brand)]/25"
+        style="--reveal-delay: 70ms;"
+      >
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="mono-label text-[var(--accent-emerald)]">OFFICIAL MCP REGISTRY</span>
+            <span
+              class="rounded-full bg-[var(--accent-brand-soft)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-brand-text)]"
+            >
+              24 TOOLS · OAUTH 2.1
+            </span>
+          </div>
+          <h3 class="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+            Remote MCP for Claude Code, Cursor &amp; ChatGPT.
+          </h3>
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+            Connect any MCP client straight to{" "}
+            <code class="font-mono text-xs text-[var(--text-primary)]">mcp.trackerdo.com/mcp</code>{" "}
+            with zero local setup. Log finished work from your editor, read tasks, draft standups,
+            and query AI Brain mid-session.
+          </p>
+        </div>
+
+        <div class="rounded-[14px] obsidian-panel p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between text-[10px] font-mono text-white/60">
+            <span>com.trackerdo/mcp · Streamable HTTP</span>
+            <span class="text-[#6ee7b7]">ACTIVE</span>
+          </div>
+          <div class="rounded-[8px] bg-white/[0.06] border border-white/10 px-3 py-2 font-mono text-[11px] text-[#6ee7b7] overflow-x-auto whitespace-nowrap">
+            claude mcp add --transport http trackerdo https://mcp.trackerdo.com/mcp
+          </div>
+          <div class="flex flex-wrap gap-1.5 font-mono text-[10px] text-white/75">
+            <span class="rounded-full bg-white/[0.08] px-2 py-0.5">Claude Code</span>
+            <span class="rounded-full bg-white/[0.08] px-2 py-0.5">Cursor</span>
+            <span class="rounded-full bg-white/[0.08] px-2 py-0.5">Claude Desktop</span>
+            <span class="rounded-full bg-white/[0.08] px-2 py-0.5">VS Code</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ROW 2, CARD 3 (7 cols): Interactive Calendar & Leave Heatmap -->
+      <article
+        class="reveal surface-card surface-card-interactive lg:col-span-7 rounded-[18px] p-6 sm:p-7 flex flex-col justify-between gap-6"
+      >
+        <div class="space-y-2">
+          <div class="mono-label text-[var(--accent-brand-text)]">CALENDAR, LEAVE &amp; STREAKS</div>
+          <h3 class="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+            Hours, energy, and time off in one timeline.
+          </h3>
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed max-w-xl">
+            Log daily focus hours alongside half or full sick, casual, and comp leave. Click or
+            hover any day below to inspect its worklog and generate a date-scoped standup for that
+            exact day.
+          </p>
+        </div>
+
+        <!-- Outer 14px = inner 8px + padding 6px -->
+        <div class="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-2.5 space-y-2.5">
+          <div class="grid grid-cols-7 gap-1.5" role="group" aria-label="Sample 2-week worklog heatmap">
+            {
+              heatmapDays.map((item, idx) => (
+                <button
+                  type="button"
+                  data-heatmap-day={item.day}
+                  data-heatmap-hours={item.hours}
+                  data-heatmap-tag={item.tag}
+                  data-heatmap-note={item.note}
+                  class={`heatmap-cell h-9 rounded-[8px] font-mono text-[10px] font-semibold transition-transform hover:scale-[1.04] cursor-pointer ${levelClasses[item.level]} ${idx === heatmapDays.length - 1 ? "ring-2 ring-[var(--text-primary)] ring-offset-1 ring-offset-[var(--surface-subtle)]" : ""}`}
+                >
+                  {item.day.slice(-2)}
+                </button>
+              ))
+            }
+          </div>
+
+          <div
+            id="heatmap-readout"
+            class="rounded-[8px] surface-elevated px-3 py-2.5 flex items-center justify-between gap-2"
+          >
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[var(--text-primary)] truncate" data-readout-title>
+                Dec 22 · 7.5h · Today
+              </div>
+              <div class="text-[11px] text-[var(--text-secondary)] truncate" data-readout-note>
+                Finalizing Q4 launch summary
+              </div>
+            </div>
+            <span class="shrink-0 mono-label text-[var(--accent-brand-text)]">INSPECT</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ROW 2, CARD 4 (5 cols): Project Boards & Scopes -->
+      {
+        teamEnabled ? (
+          <article
+            class="reveal surface-card surface-card-interactive lg:col-span-5 rounded-[18px] p-6 sm:p-7 flex flex-col justify-between gap-6"
+            style="--reveal-delay: 70ms;"
+          >
+            <div class="space-y-2">
+              <div class="mono-label text-[var(--accent-emerald)]">TEAM HUB &amp; PRIVACY</div>
+              <h3 class="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+                Async standups when you want. Private by default.
+              </h3>
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                Share updates from Web, Slack, or Microsoft Teams, run quick team polls, and keep
+                1:1 manager notes locked to manager roles.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5">
+              <div class="rounded-[12px] surface-elevated p-3.5 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="mono-label text-[var(--accent-brand-text)]">TEAM FEED</span>
+                  <span class="font-mono text-[10px] text-[var(--text-muted)]">SLACK</span>
+                </div>
+                <div class="text-xs font-semibold text-[var(--text-primary)]">
+                  Maya shared daily standup
+                </div>
+                <p class="text-[11px] text-[var(--text-secondary)]">
+                  &ldquo;Shipped mobile checkout QA &amp; updated release checklist.&rdquo;
+                </p>
+              </div>
+            </div>
+          </article>
+        ) : (
+          <article
+            class="reveal surface-card surface-card-interactive lg:col-span-5 rounded-[18px] p-6 sm:p-7 flex flex-col justify-between gap-6"
+            style="--reveal-delay: 70ms;"
+          >
+            <div class="space-y-2">
+              <div class="mono-label text-[var(--accent-emerald)]">PROJECT BOARDS &amp; SCOPES</div>
+              <h3 class="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+                Keep office work, clients, and side projects isolated.
+              </h3>
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                Each board keeps its own daily worklog, GitHub repos, Jira sprint, Slack workspace,
+                coding-agent defaults, and standup tone—zero cross-client leakage.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5">
+              <div class="rounded-[12px] surface-elevated p-3 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 mono-label text-[var(--accent-brand-text)]">
+                    <span class="h-2 w-2 rounded-full bg-[var(--accent-brand)]" aria-hidden="true" />
+                    OFFICE WORK
+                  </span>
+                  <span class="font-mono text-[10px] text-[var(--text-muted)]">OFFICE STANDUP</span>
+                </div>
+                <div class="text-xs font-semibold text-[var(--text-primary)]">
+                  Jira Sprint + Org GitHub + Work Slack
+                </div>
+              </div>
+
+              <div class="rounded-[12px] surface-elevated p-3 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 mono-label text-[var(--accent-blue)]">
+                    <span class="h-2 w-2 rounded-full bg-[var(--accent-blue)]" aria-hidden="true" />
+                    CLIENT PORTAL
+                  </span>
+                  <span class="rounded-full bg-[var(--accent-emerald-soft)] px-2 py-0.5 font-mono text-[9px] font-semibold text-[var(--accent-emerald)]">
+                    ISOLATED
+                  </span>
+                </div>
+                <div class="text-xs font-semibold text-[var(--text-primary)]">
+                  Client Repo + Dedicated Timesheet Export
+                </div>
+              </div>
+            </div>
+          </article>
+        )
+      }
+
+      <!-- ROW 3: Exports + Optional Focus & Voice Bonuses -->
+      <article
+        class="reveal surface-card surface-card-interactive lg:col-span-4 rounded-[18px] p-6 flex flex-col justify-between gap-5"
+      >
+        <div class="space-y-2">
+          <div class="mono-label text-[var(--accent-blue)]">ANALYTICS &amp; EXPORTS</div>
+          <h3 class="text-lg sm:text-xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+            Payroll &amp; client timesheets in one click.
+          </h3>
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+            Export daily logs, linked tickets, hours, and leave as CSV or Excel (.xlsx) anytime.
+          </p>
+        </div>
+
+        <div class="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-[var(--text-primary)] truncate">Timesheet-Dec.xlsx</span>
+            <span class="shrink-0 rounded-full bg-[var(--accent-blue-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-blue)]">
+              148.5H
+            </span>
+          </div>
+          <div class="text-[11px] font-mono text-[var(--text-muted)]">
+            19 work days · 0.5d leave · CSV / XLSX
+          </div>
+        </div>
+      </article>
+
+      <article
+        class="reveal surface-card surface-card-interactive lg:col-span-4 rounded-[18px] p-6 flex flex-col justify-between gap-5"
+        style="--reveal-delay: 50ms;"
+      >
+        <div class="space-y-2">
+          <div class="mono-label text-[var(--accent-emerald)]">BONUS · SPOTIFY FOCUS</div>
+          <h3 class="text-lg sm:text-xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+            Focus sprints that log themselves.
+          </h3>
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+            Run 25m or 50m sprints tied to a task from the sidebar mini-player and log hours
+            straight into your daily entry.
+          </p>
+        </div>
+
+        <div class="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-[var(--text-primary)] truncate">
+              Lo-Fi Beats · 50m Sprint
+            </span>
+            <span class="shrink-0 rounded-full bg-[var(--accent-emerald-soft)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-emerald)]">
+              +0.8H
+            </span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-[var(--surface-muted)] overflow-hidden">
+            <div class="h-full w-[72%] rounded-full bg-[#1db954]"></div>
+          </div>
+        </div>
+      </article>
+
+      <article
+        class="reveal surface-card surface-card-interactive lg:col-span-4 rounded-[18px] p-6 flex flex-col justify-between gap-5"
+        style="--reveal-delay: 100ms;"
+      >
+        <div class="space-y-2">
+          <div class="mono-label text-[var(--accent-blue)]">BONUS · ALEXA VOICE</div>
+          <h3 class="text-lg sm:text-xl font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+            Hands-free morning briefings.
+          </h3>
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+            Check today&rsquo;s queue, log hours, or confirm agent delegation by voice while away
+            from your desk.
+          </p>
+        </div>
+
+        <div class="rounded-[12px] surface-elevated px-3 py-2.5 text-xs text-[var(--text-primary)] font-medium">
+          &ldquo;Alexa, ask TrackerDo what&rsquo;s on my plate today.&rdquo;
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

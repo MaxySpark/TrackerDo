@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>TrackerDo — Daily Engineering Worklog</title>
+    <!-- Google Tag Manager -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      function gtag() {
+        // biome-ignore lint/complexity/noArguments: Google gtag requires pushing the Arguments object to dataLayer
+        window.dataLayer.push(arguments);
+      }
+      window.gtag = gtag;
+      gtag("js", new Date());
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WG8HFKC2"></script>
+    <!-- End Google Tag Manager -->
+    <meta
+      name="description"
+      content="Daily engineering worklogs, task sync, hours and leave calendar, and work history search."
+    />
+    <meta name="application-name" content="TrackerDo" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="TrackerDo" />
+    <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f121b" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-180.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/images/trackerdo-icon-192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/images/trackerdo-logo.png" />
+
+    <!-- iOS PWA Launch Splash Screens (Light & Dark across all iPhone & iPad viewports) -->
+    <!-- iPhone 16 Pro Max (440x956 @3x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1320x2868-light.png" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1320x2868-dark.png" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone 16 Pro (402x874 @3x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1206x2622-light.png" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1206x2622-dark.png" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus (430x932 @3x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1290x2796-light.png" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1290x2796-dark.png" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone 14 Pro / 15 / 15 Pro / 16 (393x852 @3x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1179x2556-light.png" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1179x2556-dark.png" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone 12 Pro Max / 13 Pro Max / 14 Plus (428x926 @3x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1284x2778-light.png" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1284x2778-dark.png" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone 12 / 12 Pro / 13 / 13 Pro / 14 (390x844 @3x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1170x2532-light.png" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1170x2532-dark.png" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone X / XS / 11 Pro / 12 mini / 13 mini (375x812 @3x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1125x2436-light.png" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1125x2436-dark.png" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone XS Max / 11 Pro Max (414x896 @3x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1242x2688-light.png" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1242x2688-dark.png" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone XR / 11 (414x896 @2x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-828x1792-light.png" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-828x1792-dark.png" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone 6+ / 7+ / 8+ (414x736 @3x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1242x2208-light.png" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1242x2208-dark.png" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone SE 2/3 / 6 / 7 / 8 (375x667 @2x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-750x1334-light.png" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-750x1334-dark.png" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPhone SE 1st gen (320x568 @2x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-640x1136-light.png" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-640x1136-dark.png" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPad Mini 6/7 (744x1133 @2x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1488x2266-light.png" media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1488x2266-dark.png" media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPad 10.2" (810x1080 @2x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1620x2160-light.png" media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1620x2160-dark.png" media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPad Air 10.9"/11" / iPad 10th gen (820x1180 @2x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1640x2360-light.png" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1640x2360-dark.png" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPad Pro 11" (834x1194 @2x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1668x2388-light.png" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-1668x2388-dark.png" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPad Pro 12.9" (1024x1366 @2x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-2048x2732-light.png" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-2048x2732-dark.png" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <!-- iPad Pro 13" M4 (1032x1376 @2x) -->
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-2064x2752-light.png" media="screen and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" />
+    <link rel="apple-touch-startup-image" href="/splash/apple-splash-2064x2752-dark.png" media="screen and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("trackerdo-theme") || "system";
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const isDark = saved === "dark" || (saved === "system" && prefersDark);
+          document.documentElement.classList.toggle("dark", isDark);
+          const color = isDark ? "#0f121b" : "#f2f4f7";
+          let meta = document.querySelector('meta[name="theme-color"]:not([media])');
+          if (!meta) {
+            meta = document.createElement("meta");
+            meta.name = "theme-color";
+            document.head.appendChild(meta);
+          }
+          meta.setAttribute("content", color);
+          const rawScale = Number.parseFloat(localStorage.getItem("trackerdo-font-scale") || "");
+          const fontScale = Number.isFinite(rawScale)
+            ? Math.min(130, Math.max(80, Math.round(rawScale / 5) * 5))
+            : 100;
+          document.documentElement.style.setProperty("--app-font-scale", String(fontScale / 100));
+          document.documentElement.dataset.fontScale = String(fontScale);
+
+          // Determine whether to display the Frame-0 animated PWA boot splash (iOS + Android)
+          const nav = window.navigator;
+          const isStandalone =
+            window.matchMedia("(display-mode: standalone)").matches ||
+            window.matchMedia("(display-mode: minimal-ui)").matches ||
+            window.matchMedia("(display-mode: window-controls-overlay)").matches ||
+            nav.standalone === true;
+          const forceSplash = new URLSearchParams(window.location.search).get("splash") === "1";
+          const alreadyShown = sessionStorage.getItem("trackerdo-pwa-splash-v1") === "1";
+          if (forceSplash || (isStandalone && !alreadyShown)) {
+            document.documentElement.dataset.pwaSplash = "active";
+            window.__TRACKERDO_SPLASH_START__ = performance.now();
+            if (!forceSplash) {
+              sessionStorage.setItem("trackerdo-pwa-splash-v1", "1");
+            }
+          }
+        } catch {}
+      })();
+    </script>
+    <style>
+      /* Frame-0 Animated PWA Boot Splash (Seamless handoff from iOS & Android native launch screens) */
+      #pwa-splash {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        background-color: #ebedf1;
+        color: #141722;
+        font-family: "Plus Jakarta Sans", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        opacity: 1;
+        transform: scale(1);
+        transition:
+          opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      html.dark #pwa-splash {
+        background-color: #0b0d14;
+        color: #f3f5fa;
+      }
+
+      html[data-pwa-splash="active"] #pwa-splash {
+        display: flex;
+      }
+
+      #pwa-splash.pwa-splash-exit {
+        opacity: 0;
+        transform: scale(1.035);
+        pointer-events: none;
+      }
+
+      .pwa-splash-stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transform: translateY(-24px);
+      }
+
+      .pwa-splash-aura {
+        position: absolute;
+        width: 240px;
+        height: 240px;
+        border-radius: 9999px;
+        background: radial-gradient(
+          circle,
+          rgba(102, 71, 240, 0.28) 0%,
+          rgba(110, 231, 183, 0.12) 45%,
+          rgba(102, 71, 240, 0) 72%
+        );
+        transform: scale(0.72);
+        opacity: 0;
+        animation: pwa-aura-bloom 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      html.dark .pwa-splash-aura {
+        background: radial-gradient(
+          circle,
+          rgba(109, 79, 240, 0.38) 0%,
+          rgba(110, 231, 183, 0.14) 45%,
+          rgba(109, 79, 240, 0) 72%
+        );
+      }
+
+      .pwa-splash-ring {
+        position: absolute;
+        width: 96px;
+        height: 96px;
+        border-radius: 23px;
+        border: 2px solid rgba(102, 71, 240, 0.45);
+        opacity: 0;
+        transform: scale(0.95);
+        animation: pwa-ring-pulse 780ms cubic-bezier(0.16, 1, 0.3, 1) 420ms forwards;
+      }
+
+      .pwa-splash-mark-wrap {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        border-radius: 23px;
+        box-shadow:
+          0 16px 36px -10px rgba(102, 71, 240, 0.42),
+          0 4px 12px -2px rgba(15, 23, 42, 0.16);
+        animation: pwa-mark-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .pwa-splash-mark {
+        display: block;
+        width: 96px;
+        height: 96px;
+      }
+
+      .pwa-splash-bar {
+        stroke-dasharray: 32;
+        stroke-dashoffset: 32;
+        animation: pwa-stroke-draw 300ms cubic-bezier(0.32, 0.72, 0, 1) 140ms forwards;
+      }
+
+      .pwa-splash-check {
+        stroke-dasharray: 112;
+        stroke-dashoffset: 112;
+        animation: pwa-stroke-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 260ms forwards;
+      }
+
+      .pwa-splash-brand {
+        position: absolute;
+        top: 116px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translateY(10px);
+        animation: pwa-brand-in 440ms cubic-bezier(0.22, 1, 0.36, 1) 280ms forwards;
+      }
+
+      .pwa-splash-title {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1.1;
+      }
+
+      .pwa-splash-title span {
+        color: #6346e8;
+      }
+
+      html.dark .pwa-splash-title span {
+        color: #c2b3ff;
+      }
+
+      .pwa-splash-sub {
+        font-family: "Sometype Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #596070;
+      }
+
+      html.dark .pwa-splash-sub {
+        color: #8c96ae;
+      }
+
+      .pwa-splash-track {
+        margin-top: 10px;
+        width: 96px;
+        height: 3px;
+        border-radius: 9999px;
+        background: rgba(102, 71, 240, 0.14);
+        overflow: hidden;
+      }
+
+      html.dark .pwa-splash-track {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .pwa-splash-fill {
+        width: 48%;
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, #6647f0 0%, #6ee7b7 100%);
+        animation: pwa-track-slide 1050ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+
+      @keyframes pwa-aura-bloom {
+        0% {
+          opacity: 0;
+          transform: scale(0.68);
+        }
+        65% {
+          opacity: 1;
+          transform: scale(1.06);
+        }
+        100% {
+          opacity: 0.9;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes pwa-ring-pulse {
+        0% {
+          opacity: 0.65;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.52);
+        }
+      }
+
+      @keyframes pwa-mark-pop {
+        0% {
+          transform: scale(0.94);
+        }
+        55% {
+          transform: scale(1.035);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes pwa-stroke-draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes pwa-brand-in {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes pwa-track-slide {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(220%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pwa-splash-aura,
+        .pwa-splash-ring,
+        .pwa-splash-mark-wrap,
+        .pwa-splash-bar,
+        .pwa-splash-check,
+        .pwa-splash-brand,
+        .pwa-splash-fill {
+          animation: none;
+        }
+        .pwa-splash-bar,
+        .pwa-splash-check {
+          stroke-dashoffset: 0;
+        }
+        .pwa-splash-brand {
+          opacity: 1;
+          transform: none;
+        }
+        .pwa-splash-aura {
+          opacity: 0.7;
+          transform: scale(1);
+        }
+        #pwa-splash.pwa-splash-exit {
+          transform: none;
+        }
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sometype+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+      <iframe
+        title="Google Tag Manager"
+        src="https://www.googletagmanager.com/ns.html?id=GTM-WG8HFKC2"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+      ></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <!-- Frame-0 Animated PWA Launch Splash (iOS & Android) -->
+    <div id="pwa-splash" role="status" aria-label="Launching TrackerDo">
+      <div class="pwa-splash-stage">
+        <div class="pwa-splash-aura" aria-hidden="true"></div>
+        <div class="pwa-splash-ring" aria-hidden="true"></div>
+        <div class="pwa-splash-mark-wrap">
+          <svg
+            class="pwa-splash-mark"
+            viewBox="0 0 128 128"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="pwa-td-grad" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7052f6" />
+                <stop offset="100%" stop-color="#5d3ee8" />
+              </linearGradient>
+            </defs>
+            <rect width="128" height="128" rx="30" fill="url(#pwa-td-grad)" />
+            <path
+              class="pwa-splash-bar"
+              d="M30 46H56"
+              stroke="#6ee7b7"
+              stroke-width="14"
+              stroke-linecap="round"
+            />
+            <path
+              class="pwa-splash-check"
+              d="M30 74L48 92L98 38"
+              stroke="#ffffff"
+              stroke-width="14"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <div class="pwa-splash-brand">
+          <div class="pwa-splash-title">Tracker<span>Do</span></div>
+          <div class="pwa-splash-sub">DAILY WORKLOG</div>
+          <div class="pwa-splash-track" aria-hidden="true">
+            <div class="pwa-splash-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

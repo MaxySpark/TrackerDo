@@ -1,0 +1,37 @@
+{
+  "name": "@trackerdo/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.76.0",
+    "@tanstack/react-router": "^1.120.0",
+    "@trackerdo/api-contract": "workspace:*",
+    "@trackerdo/domain": "workspace:*",
+    "@trackerdo/editor": "workspace:*",
+    "@trackerdo/ui": "workspace:*",
+    "@ui-sdk/core": "latest",
+    "@ui-sdk/react": "latest",
+    "better-auth": "^1.4.18",
+    "effect": "~4.2.1",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@trackerdo/config-ts": "workspace:*",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.3.0"
+  }
+}

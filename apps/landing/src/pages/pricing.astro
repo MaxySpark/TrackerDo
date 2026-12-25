@@ -1,0 +1,85 @@
+---
+import Footer from "../components/Footer.astro";
+import Navbar from "../components/Navbar.astro";
+import PricingSection from "../components/PricingSection.astro";
+import Layout from "../layouts/Layout.astro";
+import { LANDING_PRICING } from "../lib/pricing";
+
+const webAppUrl =
+  import.meta.env.PUBLIC_WEB_APP_URL ||
+  (import.meta.env.PROD ? "https://app.trackerdo.com" : "http://localhost:5173");
+
+const p = LANDING_PRICING;
+---
+
+<Layout
+  title={`Pricing — TrackerDo | ${p.trialDays}-Day Free Trial, Then $${p.monthlyPriceUsd}/Month`}
+  description={`Try TrackerDo Pro free for ${p.trialDays} days with no credit card required. Then $${p.monthlyPriceUsd}/month or $${p.annualTotalUsd}/year (save ${p.annualSavingsPercent}%). Your worklogs stay readable and exportable forever.`}
+>
+  <Navbar webAppUrl={webAppUrl} currentPath="/pricing" />
+
+  <main>
+    <!-- Ownership & Transparency Strip -->
+    <section class="pt-10 sm:pt-14 pb-4">
+      <div class="mx-auto max-w-[960px] px-4 sm:px-6 text-center space-y-3">
+        <div class="inline-flex items-center gap-2 rounded-full surface-elevated px-3.5 py-1.5">
+          <span class="h-2 w-2 rounded-full bg-[var(--accent-emerald)]"></span>
+          <span class="mono-label text-[var(--text-primary)]">
+            NO CREDIT CARD FOR TRIAL · CANCEL ANYTIME · BILLED VIA POLAR
+          </span>
+        </div>
+        <h1
+          class="text-[32px] sm:text-[46px] font-extrabold tracking-[-0.04em] leading-[1.06] text-[var(--text-primary)]"
+        >
+          Straightforward pricing for solo engineers.
+        </h1>
+        <p class="mx-auto max-w-2xl text-base text-[var(--text-secondary)] leading-relaxed">
+          Every feature—daily worklogs, isolated project boards, T3 Code &amp; Devin runs, Slack
+          approvals, Remote MCP, and AI Brain—is unlocked on day one. Your worklogs stay readable
+          and exportable as CSV or Excel forever.
+        </p>
+      </div>
+    </section>
+
+    <PricingSection webAppUrl={webAppUrl} />
+  </main>
+
+  <Footer webAppUrl={webAppUrl} />
+
+  <script>
+    const revealNodes = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    revealNodes.forEach((node) => node.classList.add("is-visible"));
+
+    const billingBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(".billing-cycle-btn"),
+    );
+    const priceAmountEl = document.querySelector<HTMLElement>("[data-pricing-amount]");
+    const priceNoteEl = document.querySelector<HTMLElement>("[data-pricing-note]");
+
+    billingBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cycle = btn.dataset.billingCycle === "annual" ? "annual" : "monthly";
+        billingBtns.forEach((other) => {
+          const active = other === btn;
+          other.setAttribute("aria-checked", String(active));
+          other.classList.toggle("bg-[var(--surface-elevated)]", active);
+          other.classList.toggle("text-[var(--text-primary)]", active);
+          other.classList.toggle("shadow-[var(--shadow-border)]", active);
+          other.classList.toggle("text-[var(--text-secondary)]", !active);
+        });
+        if (priceAmountEl) {
+          priceAmountEl.textContent =
+            cycle === "annual"
+              ? priceAmountEl.dataset.annual || "$8/month"
+              : priceAmountEl.dataset.monthly || "$10/month";
+        }
+        if (priceNoteEl) {
+          priceNoteEl.textContent =
+            cycle === "annual"
+              ? priceNoteEl.dataset.annual || ""
+              : priceNoteEl.dataset.monthly || "";
+        }
+      });
+    });
+  </script>
+</Layout>

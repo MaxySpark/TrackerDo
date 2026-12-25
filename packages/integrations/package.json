@@ -1,0 +1,25 @@
+{
+  "name": "@trackerdo/integrations",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@trackerdo/api-contract": "workspace:*",
+    "effect": "~4.2.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261208.1",
+    "@trackerdo/config-ts": "workspace:*",
+    "typescript": "^5.9.3"
+  }
+}

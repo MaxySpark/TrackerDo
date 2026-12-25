@@ -1,0 +1,41 @@
+---
+const integrations = [
+  { name: "GitHub", detail: "PRs, CI & Issues" },
+  { name: "Jira Cloud", detail: "Sprints & Tickets" },
+  { name: "Slack App", detail: "Commands & Approvals" },
+  { name: "Devin & T3 Code", detail: "Claude Code & Codex" },
+  { name: "Remote MCP", detail: "mcp.trackerdo.com/mcp" },
+  { name: "Spotify", detail: "Focus Sprints & Audio" },
+  { name: "Amazon Alexa", detail: "Hands-Free Voice" },
+  { name: "Google Tasks", detail: "Personal Queue" },
+  { name: "Excel & CSV", detail: "1-Click Timesheets" },
+];
+---
+
+<section
+  id="integrations"
+  aria-label="Connected tools and platforms"
+  class="border-y border-[var(--border-default)] bg-[var(--surface-sidebar)] py-8"
+>
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="mono-label">1-CLICK INTEGRATIONS · CONNECT ONLY WHAT YOU USE</span>
+      <span class="text-xs font-medium text-[var(--text-muted)]">
+        Start writing immediately, then link your tools whenever you want automatic sync
+      </span>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2.5">
+      {
+        integrations.map((item) => (
+          <div class="rounded-[10px] surface-card px-3 py-2.5 flex flex-col justify-between gap-0.5">
+            <span class="text-xs font-bold tracking-[-0.01em] text-[var(--text-primary)] truncate">
+              {item.name}
+            </span>
+            <span class="text-[11px] text-[var(--text-muted)] truncate">{item.detail}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

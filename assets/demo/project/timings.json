@@ -1,0 +1,51 @@
+{
+  "firstVisibleOffsetMs": 8484,
+  "totalRecordMs": 57733,
+  "qaPoints": {
+    "overview": 10703,
+    "worklog": 18787,
+    "tasks": 27793,
+    "brain": 39586,
+    "analytics": 46517,
+    "integrations": 52499,
+    "billing": 56326
+  },
+  "timings": [
+    {
+      "step": 1,
+      "label": "STEP 1 / 6",
+      "text": "Your daily pulse: logged hours, streak, carry-over notes & synced tasks in one overview.",
+      "offsetMs": 8484
+    },
+    {
+      "step": 2,
+      "label": "STEP 2 / 6",
+      "text": "Write rich Slack-style worklogs linked directly to tickets, PRs & tomorrow notes.",
+      "offsetMs": 12315
+    },
+    {
+      "step": 3,
+      "label": "STEP 3 / 6",
+      "text": "Track synced GitHub, Jira & personal tasks on a Kanban board — click any card for full context.",
+      "offsetMs": 20401
+    },
+    {
+      "step": 4,
+      "label": "STEP 4 / 6",
+      "text": "Ask AI Brain across months of worklogs & tasks — every answer is date-cited.",
+      "offsetMs": 29974
+    },
+    {
+      "step": 5,
+      "label": "STEP 5 / 6",
+      "text": "Track monthly hours & leave trends and export clean CSV or Excel (.xlsx) timesheets.",
+      "offsetMs": 41996
+    },
+    {
+      "step": 6,
+      "label": "STEP 6 / 6",
+      "text": "Connect GitHub, Jira, Slack, Devin, T3 Code & Remote MCP — free for 14 days, then $10/mo.",
+      "offsetMs": 48124
+    }
+  ]
+}

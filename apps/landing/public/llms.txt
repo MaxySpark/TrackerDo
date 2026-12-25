@@ -1,0 +1,29 @@
+# TrackerDo
+
+> Personal engineering worklog, synced Kanban, coding-agent cockpit (Devin AI & T3 Code for Claude Code / Codex), interactive Slack approvals, and Remote MCP workspace.
+
+## URLs
+- Website: https://trackerdo.com
+- Pricing: https://trackerdo.com/pricing
+- Open Source (GitHub, AGPL-3.0): https://github.com/MaxySpark/TrackerDo
+- Web App: https://app.trackerdo.com
+- Remote MCP Server (OAuth 2.1): https://mcp.trackerdo.com/mcp
+- Privacy Policy: https://trackerdo.com/privacy
+- Terms of Service: https://trackerdo.com/terms
+- Data Deletion: https://trackerdo.com/data-deletion
+
+## Pricing
+- Free Trial: 14 days full Pro access, no credit card required.
+- TrackerDo Pro Monthly: $10 USD/month (cancel anytime, billed via Polar).
+- TrackerDo Pro Yearly: $96 USD/year ($8/month effective, save 20%).
+- Data Ownership: Past worklogs remain readable and exportable (CSV / Excel .xlsx) anytime.
+
+## Core Capabilities
+- Daily Slack-style worklog editor with tomorrow carry-over notes, hours, mood, and leave calendar.
+- Isolated Project Boards for separating office work, client engagements, and side projects.
+- 1-click incremental sync for GitHub PRs/Issues, Jira Cloud, Google Tasks, and Custom/Meeting MCP servers.
+- Coding-agent dispatch & live monitoring for Devin AI (Bots, Playbooks, Automations) and T3 Code (Claude Code, OpenAI Codex across PCs) with on-demand verification screenshots.
+- Interactive Slack App (/trackerdo commands, approval cards, leave-aware auto-standups).
+- Standards-compliant OAuth 2.1 Remote MCP server (24 tools) for Claude Code, Claude Desktop, Cursor, ChatGPT, and VS Code: `claude mcp add --transport http trackerdo https://mcp.trackerdo.com/mcp`.
+- Grounded AI Brain with exact date citations, BYOK AI (Gemini, Ollama, OpenAI-compatible), and zero-key FTS5 fallback.
+- Spotify Focus Sprints, Mochi desktop buddy, and Amazon Alexa voice control.

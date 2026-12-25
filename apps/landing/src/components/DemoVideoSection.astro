@@ -1,0 +1,103 @@
+---
+interface Props {
+  webAppUrl: string;
+}
+
+const { webAppUrl } = Astro.props;
+
+const chapters = [
+  { label: "0:03 · Overview & Worklog", time: 3 },
+  { label: "0:16 · Kanban & Drawer", time: 16 },
+  { label: "0:28 · Live AI Brain", time: 28 },
+  { label: "0:40 · Analytics & Billing", time: 40 },
+];
+---
+
+<section id="demo" class="py-12 sm:py-16 scroll-mt-20">
+  <div class="mx-auto max-w-[1120px] px-4 sm:px-6 space-y-6">
+    <!-- Section Header -->
+    <div class="mx-auto max-w-2xl text-center space-y-3 reveal">
+      <div class="inline-flex items-center gap-2 rounded-full surface-elevated px-3.5 py-1">
+        <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-brand)]"></span>
+        <span class="mono-label text-[var(--text-primary)]">55-SECOND PRODUCT WALKTHROUGH</span>
+      </div>
+      <h2
+        class="text-[26px] sm:text-[36px] font-extrabold tracking-[-0.035em] leading-[1.12] text-[var(--text-primary)]"
+      >
+        See TrackerDo in action before you sign up.
+      </h2>
+      <p class="text-sm sm:text-[15.5px] text-[var(--text-secondary)] leading-relaxed">
+        Watch a full day flow from daily worklog and synced Kanban tasks to a live date-cited AI
+        Brain answer, monthly Excel exports, and Remote MCP.
+      </p>
+    </div>
+
+    <!-- Video Frame -->
+    <div
+      class="reveal rounded-[18px] surface-elevated p-2 sm:p-2.5 shadow-[0_24px_60px_-20px_rgba(9,12,29,0.14)]"
+    >
+      <div
+        class="relative overflow-hidden rounded-[12px] bg-[#0b0d14] ring-1 ring-black/5 dark:ring-white/10"
+      >
+        <video
+          id="trackerdo-demo-video"
+          class="block w-full aspect-[1280/808] bg-[#0b0d14]"
+          controls
+          playsinline
+          preload="metadata"
+          poster="/trackerdo-demo-poster.jpg"
+        >
+          <source src="/trackerdo-demo.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video.
+          <a href="/trackerdo-demo.mp4">Download the 55-second TrackerDo walkthrough MP4</a>.
+        </video>
+      </div>
+
+      <!-- Chapter Jump Strip + MCP One-Liner -->
+      <div
+        class="mt-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 px-2 py-1.5"
+      >
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Demo chapters">
+          {
+            chapters.map((chapter) => (
+              <button
+                type="button"
+                data-demo-seek={chapter.time}
+                class="demo-seek-btn inline-flex items-center rounded-full border border-[var(--border-default)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                {chapter.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="copy-mcp-cmd-btn"
+            data-mcp-cmd="claude mcp add --transport http trackerdo https://mcp.trackerdo.com/mcp"
+            class="inline-flex items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--surface-card)] hover:border-[var(--accent-brand)] px-3 py-1 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            title="Copy Claude Code MCP install command"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-emerald)] shrink-0"></span>
+            <span class="truncate max-w-[230px] sm:max-w-[320px]">
+              claude mcp add --transport http trackerdo https://mcp.trackerdo.com/mcp
+            </span>
+            <span id="copy-mcp-cmd-label" class="text-[var(--accent-brand)] font-bold shrink-0">
+              Copy
+            </span>
+          </button>
+
+          <a
+            href={webAppUrl}
+            data-ga-cta="start_trial_from_demo"
+            data-ga-cta-location="demo_video"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-fg)] px-3.5 py-1 text-xs font-semibold transition-colors"
+          >
+            <span>Try free for 14 days</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

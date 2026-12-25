@@ -1,0 +1,142 @@
+---
+import Footer from "../components/Footer.astro";
+import Navbar from "../components/Navbar.astro";
+import Layout from "./Layout.astro";
+
+interface TocItem {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow: string;
+  heading: string;
+  summary: string;
+  lastUpdated: string;
+  currentPath: "/privacy" | "/terms" | "/data-deletion";
+  toc: TocItem[];
+}
+
+const {
+  title,
+  description,
+  eyebrow,
+  heading,
+  summary,
+  lastUpdated,
+  currentPath,
+  toc,
+} = Astro.props;
+
+const webAppUrl =
+  import.meta.env.PUBLIC_WEB_APP_URL ||
+  (import.meta.env.PROD ? "https://app.trackerdo.com" : "http://localhost:5173");
+
+const legalPages = [
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Service" },
+  { href: "/data-deletion", label: "Data Deletion" },
+];
+---
+
+<Layout title={title} description={description}>
+  <Navbar webAppUrl={webAppUrl} currentPath={currentPath} />
+
+  <main class="py-12 sm:py-16">
+    <div class="mx-auto max-w-[1120px] px-4 sm:px-6 space-y-8">
+      <!-- Header Band -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="mono-label text-[var(--accent-brand-text)]">{eyebrow}</div>
+          <nav aria-label="Legal documents" class="inline-flex rounded-[10px] bg-[var(--surface-muted)] p-1 gap-0.5">
+            {
+              legalPages.map((page) => {
+                const active = page.href === currentPath;
+                return (
+                  <a
+                    href={page.href}
+                    aria-current={active ? "page" : undefined}
+                    class={`rounded-[6px] px-3 py-1 text-xs font-semibold transition-colors ${
+                      active
+                        ? "bg-[var(--surface-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-border)]"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {page.label}
+                  </a>
+                );
+              })
+            }
+          </nav>
+        </div>
+
+        <h1 class="text-3xl sm:text-[44px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[var(--text-primary)]">
+          {heading}
+        </h1>
+        <p class="text-base text-[var(--text-secondary)] max-w-3xl leading-relaxed">
+          {summary}
+        </p>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text-muted)]">
+          <span>
+            Effective / Last Updated: <strong class="text-[var(--text-primary)]">{lastUpdated}</strong>
+          </span>
+          <span>
+            Operator: <strong class="text-[var(--text-primary)]">TrackerDo</strong>
+          </span>
+          <span>
+            Contact:{" "}
+            <a
+              href="mailto:info@trackerdo.com"
+              class="font-semibold text-[var(--accent-brand-text)] hover:underline underline-offset-4"
+            >
+              info@trackerdo.com
+            </a>
+          </span>
+        </div>
+      </div>
+
+      <!-- Sticky TOC + Document Surface -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <aside class="lg:col-span-3 lg:sticky lg:top-24 space-y-4">
+          <div class="rounded-[14px] surface-card p-4 space-y-3">
+            <div class="mono-label">ON THIS PAGE</div>
+            <nav aria-label="Table of contents" class="space-y-1">
+              {
+                toc.map((item) => (
+                  <a
+                    href={`#${item.id}`}
+                    class="block rounded-[6px] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                ))
+              }
+            </nav>
+          </div>
+
+          <div class="rounded-[14px] surface-card p-4 space-y-2.5">
+            <div class="mono-label text-[var(--accent-brand-text)]">QUESTIONS OR DELETION</div>
+            <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+              Email our privacy and support team directly for any data query, export help, or
+              account deletion request.
+            </p>
+            <a
+              href="mailto:info@trackerdo.com?subject=TrackerDo%20Privacy%20%2F%20Data%20Request"
+              class="inline-flex w-full h-9 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-fg)] text-xs font-semibold transition-colors"
+            >
+              <span>Email info@trackerdo.com</span>
+            </a>
+          </div>
+        </aside>
+
+        <article class="lg:col-span-9 rounded-[18px] surface-card p-6 sm:p-10 legal-prose">
+          <slot />
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <Footer webAppUrl={webAppUrl} />
+</Layout>

@@ -1,0 +1,264 @@
+---
+import LegalLayout from "../layouts/LegalLayout.astro";
+
+const toc = [
+  { id: "overview", label: "1. Overview & Scope" },
+  { id: "data-collected", label: "2. Information We Collect" },
+  { id: "integrations", label: "3. Connected Integrations" },
+  { id: "ai-processing", label: "4. AI Features & Privacy" },
+  { id: "how-we-use", label: "5. How We Use Information" },
+  { id: "sharing", label: "6. Sharing & Subprocessors" },
+  { id: "security", label: "7. Security & Storage" },
+  { id: "retention", label: "8. Data Retention & Deletion" },
+  { id: "your-rights", label: "9. Your Privacy Rights" },
+  { id: "contact", label: "10. Contact Us" },
+];
+---
+
+<LegalLayout
+  title="Privacy Policy | TrackerDo"
+  description="How TrackerDo collects, uses, protects, and deletes your personal data across web, Slack, Alexa, Spotify, Devin AI, and connected integrations."
+  eyebrow="LEGAL & PRIVACY"
+  heading="Privacy Policy"
+  summary="TrackerDo is designed to be private by default. This policy explains what data we collect, how connected integrations and AI features work, and how you can export or permanently delete your data at any time."
+  lastUpdated="December 23, 2026"
+  currentPath="/privacy"
+  toc={toc}
+>
+  <div
+    class="not-prose mb-8 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4"
+  >
+    <div class="space-y-1">
+      <div class="mono-label text-[var(--accent-emerald)]">PRIVATE BY DEFAULT</div>
+      <p class="text-xs text-[var(--text-secondary)] leading-relaxed m-0">
+        Your daily worklogs, personal task notes, and tomorrow reminders stay private unless you
+        explicitly publish to a Team Feed or Slack channel.
+      </p>
+    </div>
+    <div class="space-y-1">
+      <div class="mono-label text-[var(--accent-brand-text)]">NO AD TRACKING OR RESALE</div>
+      <p class="text-xs text-[var(--text-secondary)] leading-relaxed m-0">
+        We never sell your personal data, worklogs, or connected repository/ticket metadata to
+        advertisers or data brokers.
+      </p>
+    </div>
+    <div class="space-y-1">
+      <div class="mono-label text-[var(--accent-blue)]">EASY DELETION</div>
+      <p class="text-xs text-[var(--text-secondary)] leading-relaxed m-0">
+        Disconnect any integration anytime or email{" "}
+        <a href="mailto:info@trackerdo.com" class="font-semibold text-[var(--accent-brand-text)]">
+          info@trackerdo.com
+        </a>{" "}
+        for complete account and data deletion.
+      </p>
+    </div>
+  </div>
+
+  <h2 id="overview">1. Overview &amp; Scope</h2>
+  <p>
+    This Privacy Policy describes how <strong>TrackerDo</strong> (&ldquo;TrackerDo&rdquo;,
+    &ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) collects, uses, stores, and protects
+    information when you use <strong>TrackerDo</strong>, including our marketing website at
+    <code>trackerdo.com</code>, our web workspace at <code>app.trackerdo.com</code>, our Slack App,
+    our Amazon Alexa skill, and related APIs or integrations (collectively, the
+    &ldquo;Service&rdquo;).
+  </p>
+  <p>
+    By creating a TrackerDo account or connecting an integration, you acknowledge the practices
+    described in this policy. For instructions on removing your data, please also review our{" "}
+    <a href="/data-deletion">Data Deletion Policy</a>.
+  </p>
+
+  <h2 id="data-collected">2. Information We Collect</h2>
+  <h3>2.1 Account &amp; Authentication Data</h3>
+  <ul>
+    <li>
+      <strong>Profile information:</strong> Your name, email address, optional profile image, and
+      organization membership when you register via email/password or Google Sign-In.
+    </li>
+    <li>
+      <strong>Security &amp; session metadata:</strong> Hashed authentication credentials, active
+      session tokens, password reset tokens, and basic audit timestamps needed to keep your account
+      secure.
+    </li>
+  </ul>
+
+  <h3>2.2 Workspace Content You Create</h3>
+  <ul>
+    <li>
+      <strong>Daily worklogs &amp; notes:</strong> Worklog entries, checklists, logged hours, mood
+      check-ins, leave records (casual, sick, or comp), private carry-over notes for tomorrow, and
+      task comments or uploaded screenshots.
+    </li>
+    <li>
+      <strong>Team Hub content (optional):</strong> If you join an organization workspace, updates
+      you explicitly share to the Team Feed, pulse survey votes, approval requests, and
+      role-restricted 1:1 manager notes.
+    </li>
+    <li>
+      <strong>Preferences:</strong> Local display settings (such as light/dark theme, font zoom
+      scale, and Mochi buddy position or sleep preference) stored locally in your browser.
+    </li>
+  </ul>
+
+  <h3>2.3 Product Analytics &amp; Operational Logs</h3>
+  <p>
+    We collect minimal diagnostic and performance logs (request status, latency, error diagnostics)
+    to maintain reliability and security. On <code>trackerdo.com</code>, we use Google Tag Manager
+    to measure basic landing page visits and button interactions. We do not send the contents of
+    your worklogs, tasks, or private notes to marketing analytics tools.
+  </p>
+
+  <h2 id="integrations">3. Connected Third-Party Integrations</h2>
+  <p>
+    TrackerDo only accesses third-party services that you explicitly connect via OAuth, bot token,
+    API key, or pairing code. You can disconnect any integration at any time from your
+    <strong>Integrations</strong> screen.
+  </p>
+  <ul>
+    <li>
+      <strong>GitHub &amp; Jira Cloud:</strong> Pulls issue/ticket titles, statuses, pull request
+      metadata, review/CI states, and timestamps so you can link shipped work to your daily log and
+      Kanban board.
+    </li>
+    <li>
+      <strong>Google Tasks:</strong> Syncs your personal tasks and completion statuses when
+      authorized. TrackerDo&rsquo;s use of information received from Google APIs adheres to the
+      Google API Services User Data Policy, including Limited Use requirements.
+    </li>
+    <li>
+      <strong>Slack App:</strong> Stores your Slack workspace/team ID, Slack user ID, DM channel ID,
+      and notification or auto-post preferences so you can run <code>/trackerdo</code> slash
+      commands, use Message Shortcuts, approve actions in Slack, and receive scheduled standup
+      updates. We only process Slack messages directed to the TrackerDo app (commands, mentions,
+      DMs, or explicitly invoked message shortcuts).
+    </li>
+    <li>
+      <strong>Devin AI:</strong> Stores your Devin integration credentials, session IDs, session
+      messages/artifacts you view in TrackerDo, playbook references, and linked PR metadata when you
+      launch or monitor Devin runs.
+    </li>
+    <li>
+      <strong>Spotify Focus:</strong> When connected via Spotify OAuth, accesses playback control
+      and currently playing track/podcast metadata so you can run Focus Sprints and optionally log
+      soundtrack timestamps to your worklog or share in an opt-in Team Listening Room.
+    </li>
+    <li>
+      <strong>Amazon Alexa:</strong> Links your TrackerDo account via OAuth or a 6-digit pairing
+      code to deliver voice briefings, log tasks/work, query AI Brain, and confirm voice-triggered
+      actions.
+    </li>
+    <li>
+      <strong>Custom Remote MCP Servers:</strong> Connects to remote Model Context Protocol
+      endpoints you explicitly configure to import tasks, meeting action items, or run read-only AI
+      Brain lookups.
+    </li>
+  </ul>
+
+  <h2 id="ai-processing">4. AI Features &amp; Data Privacy</h2>
+  <p>
+    TrackerDo includes optional AI-assisted features such as <strong>AI Brain</strong>,
+    <strong>Standup Drafts</strong>, <strong>Similar Task Detection</strong>,
+    <strong>Scheduled Personal Agents</strong>, and <strong>Ask Mochi AI</strong>.
+  </p>
+  <ul>
+    <li>
+      <strong>Scoped context only:</strong> When you invoke an AI feature, only the relevant subset
+      of your own worklogs, synced tasks, and explicitly enabled read-only MCP tool results is sent
+      to our configured AI model provider (such as Google Gemini or your configured self-hosted
+      endpoint) to generate your answer.
+    </li>
+    <li>
+      <strong>No training on your worklogs:</strong> We do not sell your content or use your private
+      worklogs, tasks, or team updates to train public foundation models.
+    </li>
+    <li>
+      <strong>Human-in-the-loop controls:</strong> Sensitive automated actions (such as launching
+      Devin sessions or posting standups to Slack channels) can be configured to require your
+      explicit approval before execution.
+    </li>
+  </ul>
+
+  <h2 id="how-we-use">5. How We Use Information</h2>
+  <ul>
+    <li>Provide, personalize, and synchronize your daily worklogs, Kanban board, calendar, and exports.</li>
+    <li>Deliver notifications, Slack updates, Alexa voice responses, and scheduled agent digests you configure.</li>
+    <li>Authenticate sessions, prevent abuse, verify signed webhooks, and troubleshoot service errors.</li>
+    <li>Send essential transactional emails (such as welcome emails and password reset links) and respond to support or deletion inquiries sent to <a href="mailto:info@trackerdo.com">info@trackerdo.com</a>.</li>
+  </ul>
+
+  <h2 id="sharing">6. Sharing &amp; Subprocessors</h2>
+  <p>
+    We do not sell or rent your personal information. We share data only in the following narrow
+    circumstances:
+  </p>
+  <ul>
+    <li>
+      <strong>At your direction:</strong> When you post a standup to a Team Feed, send a message to
+      Slack, trigger a Devin session, or export a spreadsheet.
+    </li>
+    <li>
+      <strong>Infrastructure &amp; service providers:</strong> Trusted cloud hosting, encrypted
+      database/object storage, transactional email delivery, and AI inference providers acting as
+      data processors under confidentiality and security obligations.
+    </li>
+    <li>
+      <strong>Legal compliance:</strong> When required by applicable law, valid legal process, or to
+      protect the safety and integrity of TrackerDo and its users.
+    </li>
+  </ul>
+
+  <h2 id="security">7. Security &amp; Storage</h2>
+  <p>
+    We protect your data using HTTPS/TLS encryption in transit, encrypted storage at rest,
+    cryptographic webhook signature verification (such as Slack HMAC and Alexa certificate
+    verification), role-based access control for organization workspaces and private manager notes,
+    and instant session revocation. While no online system can guarantee absolute security, we
+    continuously review and harden our systems.
+  </p>
+
+  <h2 id="retention">8. Data Retention &amp; Deletion</h2>
+  <p>
+    We retain your account and workspace data for as long as your account remains active so you can
+    search historical worklogs and generate annual or client timesheets. You may disconnect any
+    integration at any time, or request full permanent deletion of your account and all associated
+    records by emailing <a href="mailto:info@trackerdo.com">info@trackerdo.com</a>. See our{" "}
+    <a href="/data-deletion">Data Deletion Policy</a> for exact timelines and step-by-step
+    instructions.
+  </p>
+
+  <h2 id="your-rights">9. Your Privacy Rights</h2>
+  <p>
+    Depending on your location (including the EEA, UK, California, and India), you may have the
+    right to:
+  </p>
+  <ul>
+    <li>Access and receive a portable copy of your data (including CSV/Excel exports of your worklogs).</li>
+    <li>Correct inaccurate account or profile information.</li>
+    <li>Request permanent deletion of your account and personal data.</li>
+    <li>Revoke OAuth consent or opt out of optional integrations and notifications at any time.</li>
+  </ul>
+  <p>
+    TrackerDo is not directed to children under the age of 16, and we do not knowingly collect
+    personal information from children. To exercise any right, email{" "}
+    <a href="mailto:info@trackerdo.com">info@trackerdo.com</a>.
+  </p>
+
+  <h2 id="contact">10. Contact Us</h2>
+  <p>
+    If you have any questions about this Privacy Policy, our data handling practices, or wish to
+    submit a privacy or deletion request, please contact TrackerDo at:
+  </p>
+  <ul>
+    <li>
+      <strong>Email:</strong>{" "}
+      <a href="mailto:info@trackerdo.com">info@trackerdo.com</a>
+    </li>
+    <li>
+      <strong>Website:</strong>{" "}
+      <a href="https://trackerdo.com" target="_blank" rel="noopener noreferrer">
+        trackerdo.com
+      </a>
+    </li>
+  </ul>
+</LegalLayout>

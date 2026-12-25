@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 468 128" width="936" height="256" fill="none" role="img" aria-label="TrackerDo by Technodeon">
+  <!-- Icon mark -->
+  <g transform="translate(12, 16) scale(0.75)">
+    <rect width="128" height="128" rx="30" fill="#6647f0" />
+    <path d="M30 46H56" stroke="#6ee7b7" stroke-width="14" stroke-linecap="round" />
+    <path d="M30 74L48 92L98 38" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <!-- Wordmark -->
+  <text x="130" y="72" fill="#090c1d" font-family="'Plus Jakarta Sans', 'Inter', 'Segoe UI', -apple-system, sans-serif" font-size="56" font-weight="800" letter-spacing="-2">Tracker<tspan fill="#6647f0">Do</tspan></text>
+  <!-- Attribution -->
+  <text x="133" y="100" fill="#838383" font-family="'Sometype Mono', ui-monospace, Consolas, Menlo, monospace" font-size="13" font-weight="500" letter-spacing="2.6">A TECHNODEON PRODUCT</text>
+</svg>

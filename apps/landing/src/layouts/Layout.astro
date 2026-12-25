@@ -1,0 +1,215 @@
+---
+import { LANDING_PRICING, PRICING_FAQS } from "../lib/pricing";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "TrackerDo | Daily Worklogs, Standups & AI Workspace for Engineers",
+  description = `Daily worklogs linked to GitHub PRs, Jira tickets, Slack approvals, and coding agents. Free for ${LANDING_PRICING.trialDays} days (no credit card required), then $${LANDING_PRICING.monthlyPriceUsd}/month.`,
+} = Astro.props;
+
+const isHome = Astro.url.pathname === "/" || Astro.url.pathname === "/pricing" || Astro.url.pathname === "/pricing/";
+const structuredData = isHome
+  ? [
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "TrackerDo",
+        applicationCategory: "DeveloperApplication",
+        operatingSystem: "Web",
+        url: "https://trackerdo.com",
+        description,
+        offers: {
+          "@type": "Offer",
+          price: String(LANDING_PRICING.monthlyPriceUsd),
+          priceCurrency: LANDING_PRICING.currency,
+          description: `Free for ${LANDING_PRICING.trialDays} days (no credit card required), then $${LANDING_PRICING.monthlyPriceUsd}/month or $${LANDING_PRICING.annualMonthlyPriceUsd}/month billed yearly.`,
+          availability: "https://schema.org/InStock",
+        },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: PRICING_FAQS.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.a,
+          },
+        })),
+      },
+    ]
+  : null;
+
+const webAppUrl =
+  import.meta.env.PUBLIC_WEB_APP_URL ||
+  (import.meta.env.PROD ? "https://app.trackerdo.com" : "http://localhost:5173");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f121b" media="(prefers-color-scheme: dark)" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      structuredData && (
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+      )
+    }
+
+    <!-- Zero-FOUC theme boot script (matches apps/web light/dark behavior) -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("trackerdo-landing-theme");
+          if (saved === "dark") {
+            document.documentElement.classList.add("dark");
+          } else if (saved === "light") {
+            document.documentElement.classList.remove("dark");
+          }
+        } catch {
+          // Ignore storage access restrictions
+        }
+      })();
+    </script>
+
+    <!-- Google Tag Manager -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      window.gtag = gtag;
+      gtag("js", new Date());
+    </script>
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-WG8HFKC2"></script>
+    <!-- End Google Tag Manager -->
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/images/trackerdo-logo.png" />
+    <meta property="og:image" content="/images/trackerdo-lockup.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sometype+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <noscript>
+      <style>
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body
+    data-web-app-url={webAppUrl}
+    class="min-h-dvh bg-[var(--surface-canvas)] text-[var(--text-body)] selection:bg-[var(--accent-brand)]/20 selection:text-[var(--text-primary)]"
+  >
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+      <iframe
+        title="Google Tag Manager"
+        src="https://www.googletagmanager.com/ns.html?id=GTM-WG8HFKC2"
+        height="0"
+        width="0"
+        style="display:none;visibility:hidden"
+      ></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <slot />
+
+    <!-- Shared theme toggle, mobile menu & CTA tracking across all landing and legal pages -->
+    <script>
+      import { initLandingWebMcp } from "../scripts/webmcp-landing";
+
+      const resolvedAppUrl =
+        document.body.dataset.webAppUrl || "https://app.trackerdo.com";
+      initLandingWebMcp(resolvedAppUrl);
+
+      const trackEvent = (event: string, params: Record<string, string | number | boolean> = {}) => {
+        try {
+          const w = window as Window & { dataLayer?: Array<Record<string, unknown>> };
+          w.dataLayer = w.dataLayer || [];
+          w.dataLayer.push({ event, ...params });
+        } catch {
+          // Ignore analytics errors
+        }
+      };
+
+      document.querySelectorAll<HTMLElement>("[data-ga-cta]").forEach((el) => {
+        el.addEventListener("click", () => {
+          trackEvent("cta_click", {
+            cta_label: el.dataset.gaCta || "unknown",
+            cta_location: el.dataset.gaCtaLocation || "landing",
+            destination: el.getAttribute("href") || "",
+          });
+        });
+      });
+
+      // Theme toggle (syncs desktop + mobile buttons)
+      const themeBtns = Array.from(
+        document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]"),
+      );
+      const syncThemeUi = () => {
+        const isDark = document.documentElement.classList.contains("dark");
+        themeBtns.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(isDark));
+          btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+          const sun = btn.querySelector<SVGElement>("[data-theme-sun]");
+          const moon = btn.querySelector<SVGElement>("[data-theme-moon]");
+          const label = btn.querySelector<HTMLElement>("[data-theme-label]");
+          if (sun) sun.classList.toggle("hidden", !isDark);
+          if (moon) moon.classList.toggle("hidden", isDark);
+          if (label) label.textContent = isDark ? "Light" : "Dark";
+        });
+      };
+
+      themeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextDark = !document.documentElement.classList.contains("dark");
+          document.documentElement.classList.toggle("dark", nextDark);
+          try {
+            localStorage.setItem("trackerdo-landing-theme", nextDark ? "dark" : "light");
+          } catch {
+            // Ignore storage errors
+          }
+          syncThemeUi();
+        });
+      });
+      syncThemeUi();
+
+      // Mobile nav drawer
+      const mobileToggle = document.getElementById("mobile-menu-toggle");
+      const mobilePanel = document.getElementById("mobile-nav-panel");
+      if (mobileToggle && mobilePanel) {
+        const setOpen = (open: boolean) => {
+          mobilePanel.hidden = !open;
+          mobileToggle.setAttribute("aria-expanded", String(open));
+        };
+        mobileToggle.addEventListener("click", () => setOpen(mobilePanel.hidden));
+        mobilePanel.querySelectorAll("[data-mobile-nav-link]").forEach((link) => {
+          link.addEventListener("click", () => setOpen(false));
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !mobilePanel.hidden) {
+            setOpen(false);
+            mobileToggle.focus();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

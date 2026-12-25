@@ -1,0 +1,55 @@
+display_information:
+  name: TrackerDo
+  description: Multi-board tasks, worklogs, standups, AI Brain & Devin in Slack
+  background_color: "#6647F0"
+features:
+  app_home:
+    home_tab_enabled: true
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: TrackerDo
+    always_online: true
+  shortcuts:
+    - name: Save as TrackerDo Task
+      type: message
+      callback_id: save_as_task
+      description: Create a TrackerDo task from this Slack message
+    - name: Log to TrackerDo Worklog
+      type: message
+      callback_id: log_to_worklog
+      description: Append this Slack message to today's TrackerDo worklog
+  slash_commands:
+    - command: /trackerdo
+      url: https://api.trackerdo.com/api/v1/slack/commands
+      description: Multi-board tasks, worklogs, standups, Devin & AI Brain
+      usage_hint: boards | add | log | update | standup | autopost | devin | ask | help
+      should_escape: false
+oauth_config:
+  redirect_urls:
+    - https://api.trackerdo.com/api/v1/integrations/oauth/slack/callback
+  scopes:
+    bot:
+      - app_mentions:read
+      - channels:read
+      - chat:write
+      - commands
+      - groups:read
+      - im:history
+      - im:read
+      - im:write
+      - users:read
+      - users:read.email
+settings:
+  event_subscriptions:
+    request_url: https://api.trackerdo.com/api/v1/slack/events
+    bot_events:
+      - app_home_opened
+      - app_mention
+      - message.im
+  interactivity:
+    is_enabled: true
+    request_url: https://api.trackerdo.com/api/v1/slack/interactions
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

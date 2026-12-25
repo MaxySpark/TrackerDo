@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796849685471,
+      "tag": "0000_many_rick_jones",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796849686000,
+      "tag": "0001_worklogs_fts5",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796850550279,
+      "tag": "0002_invitation",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+---
+import { LANDING_PRICING, PRICING_FAQS, PRICING_INCLUDED_FEATURES } from "../lib/pricing";
+
+interface Props {
+  webAppUrl: string;
+}
+
+const { webAppUrl } = Astro.props;
+const p = LANDING_PRICING;
+---
+
+<section
+  id="pricing"
+  class="border-y border-[var(--border-default)] bg-[var(--surface-sidebar)] py-20 sm:py-28"
+>
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-12">
+    <!-- Section Heading & Billing Toggle -->
+    <div class="reveal mx-auto max-w-2xl text-center space-y-4">
+      <div class="mono-label text-[var(--accent-brand-text)]">SIMPLE PRICING</div>
+      <h2
+        class="text-3xl sm:text-[44px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[var(--text-primary)]"
+      >
+        Free for {p.trialDays} days. One simple plan after.
+      </h2>
+      <p class="text-base text-[var(--text-secondary)] leading-relaxed">
+        Start with full access for {p.trialDays} days without entering a credit card. Stay on a
+        simple monthly subscription only if TrackerDo earns a spot in your workday.
+      </p>
+
+      <!-- Concentric billing cadence toggle: outer 10px = inner 6px + padding 4px -->
+      <div class="pt-2 flex justify-center">
+        <div
+          role="radiogroup"
+          aria-label="Billing frequency"
+          class="inline-flex items-center gap-1 rounded-[10px] bg-[var(--surface-muted)] p-1"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked="true"
+            data-billing-cycle="monthly"
+            class="billing-cycle-btn rounded-[6px] border border-transparent bg-[var(--surface-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-[var(--shadow-border)] transition-colors cursor-pointer"
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-billing-cycle="annual"
+            class="billing-cycle-btn inline-flex items-center gap-1.5 rounded-[6px] border border-transparent px-3.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            <span>Yearly</span>
+            <span
+              class="rounded-full bg-[var(--accent-emerald-soft)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-emerald)]"
+            >
+              SAVE {p.annualSavingsPercent}%
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grounded 2-Column Plan Grid -->
+    <div class="mx-auto max-w-[960px] grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <!-- Primary Plan: Personal Pro (7 cols) -->
+      <article
+        class="reveal lg:col-span-7 rounded-[20px] surface-card p-6 sm:p-8 flex flex-col justify-between gap-6 border border-[var(--accent-brand)]/35"
+      >
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-1">
+              <div class="mono-label text-[var(--accent-brand-text)]">ALL-IN-ONE WORKSPACE</div>
+              <h3 class="text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                {p.planName}
+              </h3>
+            </div>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-emerald-soft)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--accent-emerald)]"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-emerald)]" aria-hidden="true"></span>
+              FREE FOR {p.trialDays} DAYS
+            </span>
+          </div>
+
+          <!-- Transparent Price Readout -->
+          <div class="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 sm:p-5 space-y-2">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums">
+                $0
+              </span>
+              <span class="text-sm font-semibold text-[var(--accent-emerald)]">
+                for your first {p.trialDays} days
+              </span>
+            </div>
+            <p class="text-sm text-[var(--text-secondary)] tabular-nums">
+              Then{" "}
+              <strong
+                data-pricing-amount
+                data-monthly={`$${p.monthlyPriceUsd}/month`}
+                data-annual={`$${p.annualMonthlyPriceUsd}/month`}
+                class="text-[var(--text-primary)] font-bold"
+              >
+                ${p.monthlyPriceUsd}/month
+              </strong>
+              <span
+                data-pricing-note
+                data-monthly=" · billed monthly, cancel anytime"
+                data-annual={` · billed $${p.annualTotalUsd}/year (save ${p.annualSavingsPercent}%)`}
+                class="text-[var(--text-muted)]"
+              >
+                {" "}· billed monthly, cancel anytime
+              </span>
+            </p>
+          </div>
+
+          <!-- Included Features -->
+          <div class="space-y-3">
+            <div class="mono-label">EVERYTHING INCLUDED FROM DAY 1</div>
+            <ul class="space-y-2.5 text-sm text-[var(--text-body)]">
+              {
+                PRICING_INCLUDED_FEATURES.map((feature) => (
+                  <li class="flex items-start gap-2.5">
+                    <svg
+                      class="icon-svg h-4 w-4 text-[var(--accent-emerald)] mt-0.5 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <span>{feature}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2">
+          <a
+            href={webAppUrl}
+            data-ga-cta="start_14_day_trial"
+            data-ga-cta-location="pricing_pro"
+            class="w-full inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-fg)] ps-6 pe-[22px] text-sm font-semibold active:scale-[0.985] transition-[background-color,transform] duration-150"
+          >
+            <span>Start {p.trialDays}-Day Free Trial</span>
+            <svg
+              class="icon-svg h-4 w-4 rtl:-scale-x-100"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+          <p class="text-center text-xs text-[var(--text-muted)]">
+            No credit card required · Full access for {p.trialDays} days · Export anytime
+          </p>
+        </div>
+      </article>
+
+      <!-- Secondary Card: Teams & Orgs (5 cols) -->
+      <article
+        class="reveal lg:col-span-5 rounded-[20px] surface-card p-6 sm:p-8 flex flex-col justify-between gap-6"
+        style="--reveal-delay: 70ms;"
+      >
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-1">
+              <div class="mono-label text-[var(--accent-blue)]">OPEN SOURCE · AGPL-3.0</div>
+              <h3 class="text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                Self-Hosted
+              </h3>
+            </div>
+            <span
+              class="rounded-full bg-[var(--accent-emerald-soft)] px-2.5 py-1 font-mono text-[10px] font-bold text-[var(--accent-emerald)]"
+            >
+              $0 FOREVER
+            </span>
+          </div>
+
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+            Run TrackerDo on your own Cloudflare account with full control over your D1 database,
+            R2 bucket, OAuth apps, and AI keys.
+          </p>
+
+          <ul class="space-y-2.5 text-sm text-[var(--text-secondary)]">
+            {
+              [
+                "Full source code under AGPL-3.0 on GitHub",
+                "Runs locally with pnpm dev or on Cloudflare Workers",
+                "Zero billing lockouts when POLAR_ACCESS_TOKEN is unset",
+                "Bring your own Gemini, Ollama, or OpenAI-compatible AI",
+              ].map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <svg
+                    class="icon-svg h-4 w-4 text-[var(--accent-blue)] mt-0.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="space-y-2.5 pt-2">
+          <a
+            href="https://github.com/MaxySpark/TrackerDo"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-ga-cta="view_github_self_host"
+            data-ga-cta-location="pricing_self_host"
+            class="w-full inline-flex h-11 items-center justify-center gap-2 rounded-[10px] surface-elevated surface-elevated-interactive px-5 text-sm font-semibold text-[var(--text-primary)]"
+          >
+            <span>View on GitHub &amp; Self-Host</span>
+          </a>
+          <p class="text-center text-xs text-[var(--text-muted)]">
+            Prefer zero setup? Start your {p.trialDays}-day Cloud trial on the left
+          </p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Objection-Handling FAQ -->
+    <div id="faq" class="mx-auto max-w-[820px] pt-4 space-y-6">
+      <div class="reveal text-center space-y-2">
+        <div class="mono-label text-[var(--text-muted)]">FREQUENTLY ASKED QUESTIONS</div>
+        <h3 class="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
+          Straight answers before you start.
+        </h3>
+      </div>
+
+      <div class="space-y-2.5">
+        {
+          PRICING_FAQS.map((item, idx) => (
+            <details
+              class="reveal group rounded-[14px] surface-card px-5 py-4"
+              style={`--reveal-delay: ${idx * 40}ms;`}
+            >
+              <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm font-bold text-[var(--text-primary)] select-none">
+                <span>{item.q}</span>
+                <svg
+                  class="icon-svg h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-open:rotate-180"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <p class="pt-3 text-sm text-[var(--text-secondary)] leading-relaxed">{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,234 @@
+.trackerdo-editor .ProseMirror {
+  outline: none;
+  min-height: 220px;
+  font-family: var(--font-sans, "Instrument Sans", system-ui, sans-serif);
+  font-size: max(16px, calc(16px * var(--app-font-scale, 1)));
+  line-height: 1.65;
+  color: var(--text-body, #181a20);
+}
+
+.trackerdo-editor-compact .ProseMirror {
+  min-height: 84px;
+  font-size: max(16px, calc(16px * var(--app-font-scale, 1)));
+  line-height: 1.55;
+}
+
+@media (min-width: 768px) and (pointer: fine) {
+  .trackerdo-editor .ProseMirror {
+    min-height: 240px;
+    font-size: calc(15px * var(--app-font-scale, 1));
+  }
+
+  .trackerdo-editor-compact .ProseMirror {
+    min-height: 84px;
+    font-size: calc(14px * var(--app-font-scale, 1));
+  }
+}
+
+.trackerdo-editor .ProseMirror p {
+  margin: 0.35rem 0;
+}
+
+.trackerdo-editor .ProseMirror h2 {
+  font-family: var(--font-display, "Plus Jakarta Sans", sans-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-primary, #090c1d);
+  margin: 0.9rem 0 0.4rem;
+}
+
+.trackerdo-editor .ProseMirror ul:not([data-type="taskList"]) {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin: 0.4rem 0;
+}
+
+.trackerdo-editor .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.35rem;
+  margin: 0.4rem 0;
+}
+
+.trackerdo-editor .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.5rem 0;
+}
+
+.trackerdo-editor .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+
+.trackerdo-editor .ProseMirror ul[data-type="taskList"] li > label {
+  margin-top: 0.25rem;
+  user-select: none;
+}
+
+.trackerdo-editor .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  accent-color: var(--accent-brand, #6647f0);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.trackerdo-editor .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  text-decoration: line-through;
+  color: var(--text-muted, #848b99);
+}
+
+.trackerdo-editor .ProseMirror blockquote {
+  border-left: 3px solid var(--accent-brand, #6647f0);
+  padding-left: 0.9rem;
+  margin: 0.6rem 0;
+  color: var(--text-secondary, #5c6270);
+  background: var(--surface-subtle, #f8f9fb);
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+  border-radius: 0 8px 8px 0;
+}
+
+.trackerdo-editor .ProseMirror code {
+  font-family: var(--font-mono, "Sometype Mono", monospace);
+  font-size: 0.85em;
+  background: var(--surface-muted, #f1f3f6);
+  color: var(--text-primary, #090c1d);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  border: 1px solid var(--border-default, #e6e8ec);
+}
+
+.trackerdo-editor .ProseMirror pre {
+  background: #0d101b;
+  color: #f3f5fa;
+  border: 1px solid var(--border-default, #23293d);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin: 0.65rem 0;
+  overflow-x: auto;
+}
+
+.trackerdo-editor .ProseMirror pre code {
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.trackerdo-editor .ProseMirror a {
+  color: var(--accent-blue, #0077d6);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.trackerdo-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--text-muted, #848b99);
+  pointer-events: none;
+  height: 0;
+}
+
+.trackerdo-editor span[data-task-chip] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  padding: 0.1rem 0.6rem;
+  margin: 0 0.15rem;
+  font-size: calc(12px * var(--app-font-scale, 1));
+  font-weight: 600;
+  background: var(--surface-subtle, #f8f9fb);
+  border: 1px solid var(--border-strong, #d4d8e0);
+  color: var(--text-primary, #090c1d);
+  vertical-align: baseline;
+}
+
+.trackerdo-editor span[data-task-chip][data-provider="jira"] {
+  border-color: rgba(0, 145, 255, 0.45);
+  background: rgba(0, 145, 255, 0.12);
+  color: #0066b8;
+}
+
+html.dark .trackerdo-editor span[data-task-chip][data-provider="jira"] {
+  color: #7cc4ff;
+}
+
+.trackerdo-editor span[data-task-chip][data-provider="github"] {
+  border-color: var(--border-strong, #d4d8e0);
+  background: var(--surface-muted, #f1f3f6);
+  color: var(--text-primary, #090c1d);
+}
+
+.trackerdo-editor span[data-task-chip][data-provider="mcp"] {
+  border-color: rgba(102, 71, 240, 0.45);
+  background: var(--accent-brand-soft, rgba(102, 71, 240, 0.1));
+  color: var(--accent-brand-text, #4e32d6);
+}
+
+.trackerdo-editor span[data-mention-chip] {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.05rem 0.5rem;
+  font-size: calc(13px * var(--app-font-scale, 1));
+  font-weight: 600;
+  background: var(--accent-brand-soft, rgba(102, 71, 240, 0.1));
+  color: var(--accent-brand-text, #4e32d6);
+}
+
+.trackerdo-editor div[data-pr-embed] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-border);
+  background: var(--surface-subtle, #f8f9fb);
+  color: var(--text-primary, #090c1d);
+  padding: 0.65rem 0.9rem;
+  margin: 0.6rem 0;
+  font-size: calc(13px * var(--app-font-scale, 1));
+}
+
+.trackerdo-editor div[data-pr-embed] .pr-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.15rem 0.6rem;
+  font-family: var(--font-mono, "Sometype Mono", monospace);
+  font-size: calc(10px * var(--app-font-scale, 1));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(16, 185, 129, 0.18);
+  color: #065f46;
+  font-weight: 600;
+}
+
+html.dark .trackerdo-editor div[data-pr-embed] .pr-badge {
+  color: #6ee7b7;
+}
+
+.trackerdo-editor .ProseMirror img.trackerdo-comment-img {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  outline: 1px solid var(--image-outline, oklch(0 0 0 / 0.1));
+  outline-offset: -1px;
+  margin: 0.5rem 0;
+  background: var(--surface-subtle, #f8f9fb);
+}
+
+.trackerdo-editor .ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid var(--accent-brand, #6647f0);
+  outline-offset: 2px;
+}

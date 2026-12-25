@@ -1,0 +1,254 @@
+---
+import { FEATURE_FLAGS } from "../lib/feature-flags";
+import { LANDING_PRICING } from "../lib/pricing";
+import MochiSvg from "./MochiSvg.astro";
+
+interface Props {
+  webAppUrl: string;
+}
+
+const { webAppUrl } = Astro.props;
+const teamEnabled = FEATURE_FLAGS.team;
+const pricing = LANDING_PRICING;
+
+const rhythmSteps = [
+  {
+    step: "01",
+    title: "Write your first daily log in 2 minutes",
+    body: "Start with zero setup. Jot down what shipped, track hours, and leave a private tomorrow note.",
+  },
+  {
+    step: "02",
+    title: "Connect only the tools you use",
+    body: "Link GitHub, Jira Cloud, Google Tasks, or Slack in 1 click. Add Devin AI, T3 Code, Spotify, or Alexa later if you want them.",
+  },
+  {
+    step: "03",
+    title: "Draft standups, search history, and export",
+    body: "Generate grounded standups with PR links, ask AI Brain about past decisions, and export CSV or Excel timesheets in one click.",
+  },
+];
+
+const personas = [
+  {
+    role: "ENGINEERS",
+    tag: "2 min/day",
+    title: "A searchable record of everything you ship",
+    points: [
+      "Walk into standups with yesterday's merged PRs, tickets, and focus hours ready",
+      "Launch Devin playbooks from any Kanban card and review PRs in one drawer",
+      "Keep Mochi nearby for failing CI alerts, carry-over notes, and break reminders",
+    ],
+  },
+  teamEnabled
+    ? {
+        role: "TEAM LEADS & MANAGERS",
+        tag: "Async first",
+        title: "Structured updates and clear approvals",
+        points: [
+          "Receive leave-aware morning standups and EOD summaries in Slack channels",
+          "Approve leave requests, task sign-offs, and agent runs right inside Slack",
+          "Store confidential 1:1 coaching notes strictly restricted to workspace managers",
+        ],
+      }
+    : {
+        role: "MULTI-PROJECT BUILDERS",
+        tag: "Board scoped",
+        title: "Switch contexts without mixing your stack",
+        points: [
+          "Separate office work, side projects, and client repos into isolated Project Boards",
+          "Route each board to its own Jira project, GitHub repo, Devin org, and Slack channel",
+          "Draft audience-aware standups, devlogs, or client updates from your real worklog history",
+        ],
+      },
+  {
+    role: "CONSULTANTS & CONTRACTORS",
+    tag: "1-click .xlsx",
+    title: "Client timesheets backed by real deliverables",
+    points: [
+      "Attach daily worklogs directly to client Jira tickets and GitHub PRs",
+      "Track half-day and full-day leave alongside logged focus hours",
+      "Generate clean CSV and Excel spreadsheets for invoicing in seconds",
+    ],
+  },
+];
+---
+
+<!-- Compact 3-Step Rhythm -->
+<section class="py-16 sm:py-24">
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-10">
+    <div class="reveal max-w-2xl space-y-3">
+      <div class="mono-label text-[var(--accent-brand-text)]">HOW IT WORKS</div>
+      <h2
+        class="text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[var(--text-primary)]"
+      >
+        Three steps to get set up.
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      {
+        rhythmSteps.map((item, idx) => (
+          <div
+            class="reveal surface-card rounded-[16px] p-6 space-y-3"
+            style={`--reveal-delay: ${idx * 60}ms;`}
+          >
+            <div class="mono-label text-[var(--accent-brand-text)]">STEP {item.step}</div>
+            <h3 class="text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+              {item.title}
+            </h3>
+            <p class="text-sm text-[var(--text-secondary)] leading-relaxed">{item.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Audience Cards -->
+<section
+  id={teamEnabled ? "for-teams" : "workflows"}
+  class="border-y border-[var(--border-default)] bg-[var(--surface-sidebar)] py-20 sm:py-24"
+>
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-10">
+    <div class="reveal max-w-2xl space-y-3">
+      <div class="mono-label text-[var(--accent-blue)]">
+        {teamEnabled ? "SOLO OR TEAM" : "BUILT FOR BUILDERS"}
+      </div>
+      <h2
+        class="text-3xl sm:text-[42px] font-extrabold tracking-[-0.035em] leading-[1.08] text-[var(--text-primary)]"
+      >
+        {teamEnabled ? "Useful solo. Ready when your team joins." : "Built for how you actually ship."}
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      {
+        personas.map((persona, idx) => (
+          <article
+            class="reveal surface-card surface-card-interactive rounded-[18px] p-6 flex flex-col justify-between gap-6"
+            style={`--reveal-delay: ${idx * 60}ms;`}
+          >
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="mono-label text-[var(--accent-brand-text)]">{persona.role}</span>
+                <span class="rounded-full bg-[var(--surface-subtle)] border border-[var(--border-subtle)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-primary)]">
+                  {persona.tag}
+                </span>
+              </div>
+              <h3 class="text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                {persona.title}
+              </h3>
+              <ul class="space-y-2.5 text-sm text-[var(--text-secondary)]">
+                {persona.points.map((pt) => (
+                  <li class="flex items-start gap-2.5">
+                    <svg
+                      class="icon-svg h-4 w-4 text-[var(--accent-blue)] mt-0.5 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-[var(--border-subtle)]">
+              <a
+                href={webAppUrl}
+                data-ga-cta="start_persona_workflow"
+                data-ga-cta-location={`persona_${persona.role.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`}
+                class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-brand-text)] transition-colors"
+              >
+                <span>Start with this workflow</span>
+                <svg
+                  class="icon-svg h-3.5 w-3.5 rtl:-scale-x-100"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Optional Pricing & FAQ slot right before Final CTA -->
+<slot name="before-cta" />
+
+<!-- Clean, Grounded Final CTA Card -->
+<section class="py-16 sm:py-24">
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+    <div
+      class="reveal rounded-[22px] surface-card p-8 sm:p-12 lg:p-14 flex flex-col lg:flex-row items-center justify-between gap-8"
+    >
+      <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left max-w-2xl">
+        <MochiSvg uid="cta-mochi" expression="happy" class="h-24 w-24 shrink-0" />
+        <div class="space-y-3">
+          <div class="mono-label text-[var(--accent-brand-text)]">
+            FREE FOR {pricing.trialDays} DAYS · NO CREDIT CARD REQUIRED
+          </div>
+          <h2
+            class="text-2xl sm:text-4xl font-extrabold tracking-[-0.035em] leading-[1.08] text-[var(--text-primary)]"
+          >
+            Try TrackerDo free for {pricing.trialDays} days.
+          </h2>
+          <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+            Get full access for {pricing.trialDays} days, then continue for $
+            {pricing.monthlyPriceUsd}/month if it sticks. Cancel or export your worklogs in one
+            click anytime.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row lg:flex-col items-stretch gap-3 shrink-0 w-full sm:w-auto">
+        <a
+          href={webAppUrl}
+          data-ga-cta="start_14_day_trial"
+          data-ga-cta-location="final_cta"
+          class="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-hover)] text-[var(--btn-primary-fg)] ps-6 pe-[22px] text-sm font-semibold active:scale-[0.985] transition-[background-color,transform] duration-150"
+        >
+          <span>Start {pricing.trialDays}-Day Free Trial</span>
+          <svg
+            class="icon-svg h-4 w-4 rtl:-scale-x-100"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+        <a
+          href={webAppUrl}
+          data-ga-cta="sign_in"
+          data-ga-cta-location="final_cta"
+          class="inline-flex h-11 items-center justify-center rounded-[10px] surface-elevated surface-elevated-interactive px-6 text-sm font-semibold text-[var(--text-primary)]"
+        >
+          Sign In to Workspace
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

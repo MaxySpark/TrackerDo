@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & Cache
+dist/
+build/
+.turbo/
+.output/
+.astro/
+*.tsbuildinfo
+
+# Cloudflare & Alchemy local state
+.wrangler/
+.alchemy/
+.dev.vars
+.dev.vars.*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Tests & Coverage
+coverage/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
+.claude/
