@@ -1,5 +1,6 @@
-import { Check, Copy, ExternalLink, FileCode2, Image as ImageIcon } from "lucide-react";
+import { Check, Copy, ExternalLink, FileCode2, Image as ImageIcon, Workflow } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { detectMermaidDiagramLabel, isMermaidCodeBlock, MermaidDiagram } from "./MermaidDiagram.js";
 
 /**
  * Strips raw ATTACHMENT:{...} JSON lines, ATTACHMENT:"..." lines, standalone ![alt](url)
@@ -91,6 +92,10 @@ export function formatDevinPlainPreview(raw: string): string {
     .replace(/^\s*ATTACHMENT:\s*\{[^\n]+\}\s*$/gm, "")
     .replace(/^\s*ATTACHMENT:\s*"[^"]+"\s*$/gm, "")
     .replace(/\[OFFER_TEST_APP\][\s\S]*?\[\/OFFER_TEST_APP\]/g, "")
+    .replace(
+      /(?:`{3,}|~{3,})\s*(?:mermaid|mmd)\b[^\n]*\n([\s\S]*?)(?:`{3,}|~{3,})/gi,
+      (_m, body: string) => `[${detectMermaidDiagramLabel(body)} Diagram]`,
+    )
     .replace(DEVIN_REF_TAG_RE, (_m, tag: string, rawAttrs: string) => {
       return formatDevinRefLabel(tag.toLowerCase(), parseXmlAttrs(rawAttrs)).label;
     })
@@ -986,18 +991,46 @@ function renderBlocks(text: string, opts: RenderOptions, keyPrefix: string): Rea
         i += 1;
       }
       if (i < lines.length) i += 1; // skip closing fence
+      const codeText = codeLines.join("\n");
+      if (isMermaidCodeBlock(lang, codeText)) {
+        if (compact) {
+          blocks.push(
+            <div
+              key={`${keyPrefix}-mmd-${blockIdx++}`}
+              className="my-1 inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2 py-1 font-mono text-[11px] font-medium text-[var(--text-secondary)]"
+            >
+              <Workflow
+                className="h-3 w-3 shrink-0 text-[var(--accent-brand)]"
+                strokeWidth={1.85}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+              <span>{detectMermaidDiagramLabel(codeText)} Diagram</span>
+            </div>,
+          );
+        } else {
+          blocks.push(
+            <MermaidDiagram
+              key={`${keyPrefix}-mmd-${blockIdx++}`}
+              code={codeText}
+              isUserBubble={isUserBubble}
+            />,
+          );
+        }
+        continue;
+      }
       blocks.push(
         compact ? (
           <pre
             key={`${keyPrefix}-cb-${blockIdx++}`}
             className="my-1.5 overflow-hidden rounded-[6px] border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2.5 py-1.5 font-mono text-[11px] leading-snug text-[var(--text-primary)] whitespace-pre-wrap [overflow-wrap:anywhere]"
           >
-            <code>{codeLines.join("\n")}</code>
+            <code>{codeText}</code>
           </pre>
         ) : (
           <CodeBlock
             key={`${keyPrefix}-cb-${blockIdx++}`}
-            code={codeLines.join("\n")}
+            code={codeText}
             language={lang}
             isUserBubble={isUserBubble}
           />
@@ -1374,8 +1407,16 @@ export function DevinMarkdown({
  * into clean GFM Markdown so `DevinMarkdown` renders a rich formatted view with zero raw `**`/`#` artifacts.
  */
 function normalizeRichPreviewMarkdown(raw: string): string {
-  return raw
+  const fencedBlocks: string[] = [];
+  const withPlaceholders = raw
     .replace(/\r\n?/g, "\n")
+    .replace(/(^|\n)(`{3,}|~{3,})[^\n]*\n[\s\S]*?\n\2[ \t]*(?=\n|$)/g, (match) => {
+      const idx = fencedBlocks.length;
+      fencedBlocks.push(match);
+      return `\n@@TRACKERDO_FENCE_${idx}@@\n`;
+    });
+
+  const normalized = withPlaceholders
     .replace(/<(https?:\/\/[^|>\s]+)\|([^>]+)>/g, (_m, url: string, label: string) => {
       const safeLabel = label
         .replace(/&amp;/g, "&")
@@ -1399,7 +1440,13 @@ function normalizeRichPreviewMarkdown(raw: string): string {
     .replace(/^\*([^*\n]+):\*\s*/gm, "**$1:** ")
     .replace(/^\*([^*\n]+)\*$/gm, "### $1")
     .replace(/^Work Links:\s*$/gm, "### Work Links")
-    .replace(/^\s*Daily Standup\s*\(([^)]+)\)\s*$/gm, "### Daily Standup ($1)")
+    .replace(/^\s*Daily Standup\s*\(([^)]+)\)\s*$/gm, "### Daily Standup ($1)");
+
+  return normalized
+    .replace(/\n?@@TRACKERDO_FENCE_(\d+)@@\n?/g, (_m, idxStr: string) => {
+      const block = fencedBlocks[Number.parseInt(idxStr, 10)];
+      return block ?? "";
+    })
     .trim();
 }
 
