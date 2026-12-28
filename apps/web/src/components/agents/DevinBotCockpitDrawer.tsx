@@ -44,6 +44,7 @@ import { runApi } from "../../lib/api-client.js";
 import { API_BASE_URL } from "../../lib/auth-client.js";
 import { subscribeKeyboardViewport } from "../../lib/keyboard-viewport.js";
 import { useTimePreferences } from "../../lib/time-preferences.js";
+import { cleanDevinBubbleText, DevinMarkdown } from "../DevinMarkdown.js";
 import { DevinSessionPanel } from "../DevinSessionPanel.js";
 
 function formatShortTime(iso: string | null | undefined): string {
@@ -1150,13 +1151,16 @@ export function DevinBotCockpitDrawer({ botId, onClose, onEdit }: DevinBotCockpi
                               className={`flex ${isUser ? "justify-end" : "justify-start"}`}
                             >
                               <div
-                                className={`max-w-[85%] rounded-[14px] px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                                className={`max-w-[85%] overflow-hidden rounded-[14px] px-3.5 py-2.5 text-[13px] leading-relaxed ${
                                   isUser
                                     ? "bg-[var(--accent-brand)] text-white"
-                                    : "border border-transparent bg-[var(--surface-card)] text-[var(--text-primary)] shadow-[var(--shadow-border)]"
+                                    : "w-full border border-transparent bg-[var(--surface-card)] text-[var(--text-primary)] shadow-[var(--shadow-border)]"
                                 }`}
                               >
-                                <div className="whitespace-pre-wrap break-words">{msg.message}</div>
+                                <DevinMarkdown
+                                  content={cleanDevinBubbleText(msg.message, isUser) || msg.message}
+                                  isUserBubble={isUser}
+                                />
                                 {msg.createdAt && (
                                   <div className="mt-1 text-[10px] opacity-70">
                                     {formatShortTime(msg.createdAt)}
