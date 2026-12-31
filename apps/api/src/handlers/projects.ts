@@ -4,6 +4,7 @@ import {
   InternalServerError,
   NotFoundError,
   type ProjectDetail,
+  TooManyRequestsError,
   TrackerDoApi,
 } from "@trackerdo/api-contract";
 import {
@@ -38,6 +39,7 @@ import {
   resolveProjectByRef,
   serializeProjectBinding,
 } from "../project-helpers.js";
+import { checkUserAiRateLimit } from "../signup-security.js";
 
 const toInternalError = (err: { message: string }) =>
   new InternalServerError({ message: err.message });
@@ -674,6 +676,17 @@ export const ProjectHandlers = HttpApiBuilder.group(
 
         if (!proj) {
           return yield* new NotFoundError({ message: `Project ${params.id} not found.` });
+        }
+
+        const aiLimit = yield* Effect.tryPromise({
+          try: () => checkUserAiRateLimit(appEnv.env, user.id),
+          catch: () => new InternalServerError({ message: "Failed to check AI rate limit" }),
+        });
+        if (!aiLimit.allowed) {
+          return yield* new TooManyRequestsError({
+            message: aiLimit.message,
+            retryAfterSeconds: aiLimit.retryAfterSeconds,
+          });
         }
 
         const draft = yield* Effect.tryPromise({

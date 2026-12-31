@@ -7,6 +7,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { BrandMark } from "@trackerdo/ui";
+import { toast } from "@ui-sdk/react/toast";
 import { useEffect } from "react";
 import { AppShell } from "./components/AppShell.js";
 import { consumePendingOAuthAuth, identifyAnalyticsUser, trackPageView } from "./lib/analytics.js";
@@ -36,6 +37,16 @@ function RootComponent() {
     if (authUser) {
       identifyAnalyticsUser(authUser.id);
       consumePendingOAuthAuth(authUser);
+
+      if (pathname === "/verify-email" && typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("verified") === "1") {
+          toast.success("Email verified — welcome to TrackerDo!");
+        }
+        window.history.replaceState({}, "", "/");
+        void router.navigate({ to: "/", replace: true });
+        return;
+      }
 
       // If an already-signed-in user was bounced here with ?next=https://mcp.trackerdo.com/oauth/...
       // redirect once back to the OAuth consent flow (with a short sessionStorage loop guard).
@@ -76,7 +87,12 @@ function RootComponent() {
     );
   }
 
-  if (pathname === "/reset-password" || pathname === "/forgot-password" || !session.data?.user) {
+  if (
+    pathname === "/reset-password" ||
+    pathname === "/forgot-password" ||
+    pathname === "/verify-email" ||
+    !session.data?.user
+  ) {
     return (
       <AuthPage
         isSignedIn={Boolean(session.data?.user)}
@@ -251,6 +267,12 @@ const resetPasswordRoute = createRoute({
   component: () => null,
 });
 
+const verifyEmailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/verify-email",
+  component: () => null,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   worklogRoute,
@@ -265,6 +287,7 @@ const routeTree = rootRoute.addChildren([
   teamRoute,
   forgotPasswordRoute,
   resetPasswordRoute,
+  verifyEmailRoute,
 ]);
 
 export const router = createRouter({

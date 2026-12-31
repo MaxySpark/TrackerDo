@@ -454,6 +454,7 @@ export async function executeAgentRun(opts: ExecuteAgentRunOptions): Promise<Age
             : "") +
           `Permissions for this run: allowInAppNotify=${opts.allowInAppNotify}, allowSlackReminder=${opts.allowSlackReminder}, allowDevinFix=${opts.allowDevinFix}, allowCreateTask=${opts.allowCreateTask}.\n` +
           `Connected integrations: slack=${ctx.capabilities.slackConnected} (defaultTarget=${opts.slackTarget || ctx.capabilities.slackDefaultTarget || "none"}), devin=${ctx.capabilities.devinConnected}.\n` +
+          "PRIVACY GUARDRAIL: Entries in recentWorklogs[].privateNextNote are strictly private carry-over reminders for the user alone. NEVER include or paraphrase privateNextNote contents in external Slack reminders (sendSlackReminder) sent to channels or teammates — only surface them in the user's own private briefing or in-app notification.\n" +
           "Only invoke tools that are permitted AND relevant to the user's prompt. Always finish with a clear, structured Markdown briefing summarizing what to do next and what actions you took.",
         prompt:
           `User Agent Instructions:\n${opts.prompt}\n\n` +

@@ -281,6 +281,9 @@ export const TeamHandlers = HttpApiBuilder.group(
             if (!isManagerRole(ctx.role)) {
               return { kind: "forbidden" as const };
             }
+            if (payload.role === "admin" && ctx.role === "manager") {
+              return { kind: "forbidden" as const };
+            }
 
             const [target] = await db
               .select()
@@ -299,6 +302,9 @@ export const TeamHandlers = HttpApiBuilder.group(
               .limit(1);
 
             if (existing) {
+              if (existing.role === "owner" && ctx.role !== "owner") {
+                return { kind: "forbidden" as const };
+              }
               await db.update(member).set({ role: payload.role }).where(eq(member.id, existing.id));
             } else {
               await db.insert(member).values({
@@ -609,9 +615,18 @@ export const TeamHandlers = HttpApiBuilder.group(
             }
 
             const [subject] = await db
-              .select()
-              .from(userTable)
-              .where(eq(userTable.id, payload.subjectUserId))
+              .select({
+                id: userTable.id,
+                name: userTable.name,
+              })
+              .from(member)
+              .innerJoin(userTable, eq(member.userId, userTable.id))
+              .where(
+                and(
+                  eq(member.organizationId, ctx.org.id),
+                  eq(member.userId, payload.subjectUserId),
+                ),
+              )
               .limit(1);
 
             if (!subject) {

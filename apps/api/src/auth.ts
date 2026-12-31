@@ -3,8 +3,14 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { organization } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/d1";
-import { notifyFounderOfNewSignup, sendPasswordResetEmail, sendWelcomeEmail } from "./email.js";
+import {
+  notifyFounderOfNewSignup,
+  sendEmailVerificationEmail,
+  sendPasswordResetEmail,
+  sendWelcomeEmail,
+} from "./email.js";
 import type { ApiEnv } from "./env.js";
+import { isEmailVerificationRequired } from "./signup-security.js";
 
 function normalizeOrigin(raw?: string | null): string | null {
   const trimmed = raw?.trim();
@@ -17,7 +23,8 @@ function normalizeOrigin(raw?: string | null): string | null {
 }
 
 function isLoopbackHost(hostname: string): boolean {
-  return hostname === "localhost" || hostname === "127.0.0.1";
+  const normalized = hostname.toLowerCase();
+  return normalized === "localhost" || normalized === "127.0.0.1" || normalized === "[::1]";
 }
 
 function resolveAuthBaseUrl(env: ApiEnv, request?: Request): string {
@@ -69,7 +76,7 @@ function resolveWebAppUrl(env: ApiEnv, request?: Request, authBaseUrl?: string):
   return configured;
 }
 
-function ensureResetCallbackUrl(rawUrl: string, fallbackCallbackUrl: string): string {
+function ensureCallbackUrl(rawUrl: string, fallbackCallbackUrl: string): string {
   try {
     const parsed = new URL(rawUrl);
     if (!parsed.searchParams.get("callbackURL")?.trim()) {
@@ -81,11 +88,71 @@ function ensureResetCallbackUrl(rawUrl: string, fallbackCallbackUrl: string): st
   }
 }
 
+async function dispatchPostActivationNotifications(
+  env: ApiEnv,
+  user: { id: string; email?: string | null; name?: string | null },
+  appUrl: string,
+): Promise<void> {
+  if (!user.email) return;
+  const dedupKey = `user:welcome-sent:${user.id}`;
+  try {
+    const alreadySent = await env.SESSION_KV.get(dedupKey);
+    if (alreadySent) return;
+    await env.SESSION_KV.put(dedupKey, "1", { expirationTtl: 60 * 60 * 24 * 30 });
+  } catch (err) {
+    console.warn("[auth] failed welcome dedup check:", err);
+  }
+
+  const signedUpAtIso = new Date().toISOString();
+  let totalUsers: number | null = null;
+  try {
+    const row = await env.DB.prepare("SELECT COUNT(*) AS total FROM user").first<{
+      total: number;
+    }>();
+    if (typeof row?.total === "number") {
+      totalUsers = row.total;
+    }
+  } catch (err) {
+    console.warn("[founder-signup-alert] failed to count total users:", err);
+  }
+
+  await Promise.allSettled([
+    sendWelcomeEmail(env, {
+      to: user.email,
+      name: user.name,
+      appUrl,
+    }).catch((err) => {
+      console.error("[email] failed to send welcome email:", err);
+    }),
+    notifyFounderOfNewSignup(env, {
+      userId: user.id,
+      userEmail: user.email,
+      userName: user.name,
+      totalUsers,
+      signedUpAtIso,
+      appUrl,
+    }),
+  ]);
+}
+
 export function createAuth(env: ApiEnv, request?: Request, ctx?: ExecutionContext) {
   const db = drizzle(env.DB, { schema });
   const baseURL = resolveAuthBaseUrl(env, request);
-  const secret =
-    env.BETTER_AUTH_SECRET || "trackerdo-local-dev-secret-change-in-production-32chars";
+  const baseHostname = (() => {
+    try {
+      return new URL(baseURL).hostname;
+    } catch {
+      return "";
+    }
+  })();
+  const isLoopbackBase = isLoopbackHost(baseHostname);
+  const configuredSecret = env.BETTER_AUTH_SECRET?.trim() ?? "";
+  if (!isLoopbackBase && configuredSecret.length < 32) {
+    throw new Error(
+      "BETTER_AUTH_SECRET must be configured with at least 32 characters in non-loopback environments.",
+    );
+  }
+  const secret = configuredSecret || "trackerdo-local-dev-secret-change-in-production-32chars";
 
   const socialProviders: {
     github?: { clientId: string; clientSecret: string };
@@ -106,13 +173,6 @@ export function createAuth(env: ApiEnv, request?: Request, ctx?: ExecutionContex
   }
 
   const isHttps = baseURL.startsWith("https://");
-  const baseHostname = (() => {
-    try {
-      return new URL(baseURL).hostname;
-    } catch {
-      return "";
-    }
-  })();
   const isTrackerDoProdDomain =
     isHttps && (baseHostname === "trackerdo.com" || baseHostname.endsWith(".trackerdo.com"));
   const webOrigin = normalizeOrigin(env.WEB_APP_ORIGIN);
@@ -120,6 +180,7 @@ export function createAuth(env: ApiEnv, request?: Request, ctx?: ExecutionContex
     isHttps &&
     !isTrackerDoProdDomain &&
     Boolean(webOrigin?.startsWith("https://") && webOrigin !== baseURL);
+  const requireEmailVerification = isEmailVerificationRequired(env);
 
   return betterAuth({
     baseURL,
@@ -139,10 +200,12 @@ export function createAuth(env: ApiEnv, request?: Request, ctx?: ExecutionContex
     }),
     emailAndPassword: {
       enabled: true,
+      requireEmailVerification,
+      revokeSessionsOnPasswordReset: true,
       resetPasswordTokenExpiresIn: 60 * 60,
       sendResetPassword: async ({ user, url }) => {
         const fallbackCallback = `${resolveWebAppUrl(env, request, baseURL)}/reset-password`;
-        const resetUrl = ensureResetCallbackUrl(url, fallbackCallback);
+        const resetUrl = ensureCallbackUrl(url, fallbackCallback);
         await sendPasswordResetEmail(env, {
           to: user.email,
           name: user.name,
@@ -151,46 +214,43 @@ export function createAuth(env: ApiEnv, request?: Request, ctx?: ExecutionContex
         });
       },
     },
+    emailVerification: {
+      sendOnSignUp: requireEmailVerification,
+      sendOnSignIn: false,
+      autoSignInAfterVerification: true,
+      expiresIn: 60 * 60 * 24,
+      sendVerificationEmail: async ({ user, url }) => {
+        const fallbackCallback = `${resolveWebAppUrl(env, request, baseURL)}/verify-email?verified=1`;
+        const verifyUrl = ensureCallbackUrl(url, fallbackCallback);
+        await sendEmailVerificationEmail(env, {
+          to: user.email,
+          name: user.name,
+          verifyUrl,
+          expiresHours: 24,
+        });
+      },
+      afterEmailVerification: async (user) => {
+        const appUrl = resolveWebAppUrl(env, request, baseURL);
+        const task = dispatchPostActivationNotifications(env, user, appUrl);
+        if (ctx) {
+          ctx.waitUntil(task);
+        } else {
+          await task;
+        }
+      },
+    },
     databaseHooks: {
       user: {
         create: {
           after: async (user) => {
             if (!user.email) return;
+            // For unverified email/password signups, defer welcome + founder alerts
+            // until the user verifies their email so bot/spam signups cannot trigger them.
+            if (requireEmailVerification && !user.emailVerified) {
+              return;
+            }
             const appUrl = resolveWebAppUrl(env, request, baseURL);
-            const signedUpAtIso = new Date().toISOString();
-            const runNotifications = async () => {
-              let totalUsers: number | null = null;
-              try {
-                const row = await env.DB.prepare("SELECT COUNT(*) AS total FROM user").first<{
-                  total: number;
-                }>();
-                if (typeof row?.total === "number") {
-                  totalUsers = row.total;
-                }
-              } catch (err) {
-                console.warn("[founder-signup-alert] failed to count total users:", err);
-              }
-
-              await Promise.allSettled([
-                sendWelcomeEmail(env, {
-                  to: user.email,
-                  name: user.name,
-                  appUrl,
-                }).catch((err) => {
-                  console.error("[email] failed to send welcome email:", err);
-                }),
-                notifyFounderOfNewSignup(env, {
-                  userId: user.id,
-                  userEmail: user.email,
-                  userName: user.name,
-                  totalUsers,
-                  signedUpAtIso,
-                  appUrl,
-                }),
-              ]);
-            };
-
-            const task = runNotifications();
+            const task = dispatchPostActivationNotifications(env, user, appUrl);
             if (ctx) {
               ctx.waitUntil(task);
             } else {
@@ -271,7 +331,16 @@ export function createAuth(env: ApiEnv, request?: Request, ctx?: ExecutionContex
         strategy: "compact",
       },
     },
+    rateLimit: {
+      enabled: true,
+      storage: "secondary-storage",
+      window: 60,
+      max: 60,
+    },
     advanced: {
+      ipAddress: {
+        ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"],
+      },
       useSecureCookies: isHttps,
       ...(isTrackerDoProdDomain
         ? {

@@ -2,6 +2,7 @@ import {
   BadRequestError,
   CurrentUser,
   InternalServerError,
+  TooManyRequestsError,
   TrackerDoApi,
 } from "@trackerdo/api-contract";
 import { DbService } from "@trackerdo/db";
@@ -23,9 +24,11 @@ import {
   saveUserAiPrefs,
   toAiConfigView,
   updateSavedStandupDraft,
+  validateAiBaseUrl,
 } from "../ai-engine.js";
 import { AppEnv } from "../env.js";
 import { ensureUserDefaultProject } from "../project-helpers.js";
+import { checkUserAiRateLimit } from "../signup-security.js";
 
 export const SearchHandlers = HttpApiBuilder.group(
   TrackerDoApi,
@@ -63,6 +66,22 @@ export const SearchHandlers = HttpApiBuilder.group(
         if (!question || !/[a-zA-Z0-9]/.test(question)) {
           return yield* new BadRequestError({
             message: "Question must contain at least one alphanumeric term.",
+          });
+        }
+        if (question.length > 2000) {
+          return yield* new BadRequestError({
+            message: "Question cannot exceed 2000 characters.",
+          });
+        }
+
+        const aiLimit = yield* Effect.tryPromise({
+          try: () => checkUserAiRateLimit(appEnv.env, user.id),
+          catch: () => new InternalServerError({ message: "Failed to check AI rate limit" }),
+        });
+        if (!aiLimit.allowed) {
+          return yield* new TooManyRequestsError({
+            message: aiLimit.message,
+            retryAfterSeconds: aiLimit.retryAfterSeconds,
           });
         }
 
@@ -162,19 +181,48 @@ export const SearchHandlers = HttpApiBuilder.group(
 
       updateAiConfig: Effect.fn(function* ({ payload }) {
         const user = yield* CurrentUser;
-        if (
-          payload.baseUrl?.trim() &&
-          !payload.baseUrl.trim().startsWith("http://") &&
-          !payload.baseUrl.trim().startsWith("https://")
-        ) {
+        if (payload.model && payload.model.trim().length > 120) {
           return yield* new BadRequestError({
-            message: "AI Base URL must start with http:// or https://.",
+            message: "AI model name cannot exceed 120 characters.",
           });
+        }
+        if (payload.apiKey && payload.apiKey.trim().length > 512) {
+          return yield* new BadRequestError({
+            message: "AI API key cannot exceed 512 characters.",
+          });
+        }
+
+        let normalizedBaseUrl: string | undefined;
+        if (payload.baseUrl?.trim()) {
+          try {
+            normalizedBaseUrl = validateAiBaseUrl(payload.baseUrl, appEnv.env) ?? undefined;
+          } catch (err) {
+            return yield* new BadRequestError({
+              message: err instanceof Error ? err.message : "Invalid AI Base URL.",
+            });
+          }
+        }
+
+        if (normalizedBaseUrl && payload.provider === "gemini") {
+          const existingPrefs = yield* Effect.tryPromise({
+            try: () => loadUserAiPrefs(appEnv.env.SESSION_KV, user.id),
+            catch: () => new InternalServerError({ message: "Failed to load AI settings" }),
+          });
+          const effectiveUserKey =
+            payload.apiKey !== undefined ? payload.apiKey.trim() : existingPrefs?.apiKey?.trim();
+          if (!effectiveUserKey) {
+            return yield* new BadRequestError({
+              message: "Using a custom Gemini Base URL requires providing your own API key.",
+            });
+          }
         }
 
         return yield* Effect.tryPromise({
           try: async () => {
-            const saved = await saveUserAiPrefs(appEnv.env.SESSION_KV, user.id, payload);
+            const saved = await saveUserAiPrefs(appEnv.env.SESSION_KV, user.id, {
+              ...payload,
+              baseUrl: normalizedBaseUrl ?? "",
+            });
             const runtime = resolveAiRuntime(appEnv.env, saved);
             return toAiConfigView(runtime);
           },
@@ -212,6 +260,16 @@ export const SearchHandlers = HttpApiBuilder.group(
 
       draftStandup: Effect.fn(function* ({ payload }) {
         const user = yield* CurrentUser;
+        const aiLimit = yield* Effect.tryPromise({
+          try: () => checkUserAiRateLimit(appEnv.env, user.id),
+          catch: () => new InternalServerError({ message: "Failed to check AI rate limit" }),
+        });
+        if (!aiLimit.allowed) {
+          return yield* new TooManyRequestsError({
+            message: aiLimit.message,
+            retryAfterSeconds: aiLimit.retryAfterSeconds,
+          });
+        }
         return yield* Effect.tryPromise({
           try: () =>
             generateStandupDraft({

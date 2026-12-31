@@ -45,6 +45,8 @@ export interface ApiEnv {
   TASK_SYNC_WORKFLOW: Workflow<TaskSyncWorkflowParams>;
   WORKLOG_INDEX_WORKFLOW: Workflow<WorklogIndexWorkflowParams>;
   EMAIL?: SendEmail;
+  AUTH_EDGE_LIMITER?: RateLimit;
+  SIGNUP_EDGE_LIMITER?: RateLimit;
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
   CREDENTIALS_ENCRYPTION_KEY?: string;
@@ -77,6 +79,18 @@ export interface ApiEnv {
   EMAIL_FROM_NAME?: string;
   FOUNDER_NOTIFY_EMAIL?: string;
   FOUNDER_NOTIFY_SLACK_WEBHOOK_URL?: string;
+  REQUIRE_EMAIL_VERIFICATION?: string;
+  VERIFY_EMAIL_MX?: string;
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  SIGNUP_POW_DIFFICULTY?: string;
+  SIGNUP_CHALLENGE_MIN_MS?: string;
+  SIGNUP_CHALLENGE_RATE_LIMIT_MAX?: string;
+  SIGNUP_RATE_LIMIT_IP_BURST?: string;
+  SIGNUP_RATE_LIMIT_IP_DAILY?: string;
+  SIGNUP_RATE_LIMIT_GLOBAL_BURST?: string;
+  AI_RATE_LIMIT_USER_BURST?: string;
+  AI_RATE_LIMIT_USER_DAILY?: string;
   POLAR_ACCESS_TOKEN?: string;
   POLAR_WEBHOOK_SECRET?: string;
   POLAR_ENVIRONMENT?: string;

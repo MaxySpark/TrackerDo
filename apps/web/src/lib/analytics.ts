@@ -34,6 +34,7 @@ export interface AnalyticsEventMap {
     is_resend: boolean;
   };
   password_reset_completed: Record<string, never>;
+  verification_email_resent: Record<string, never>;
   worklog_saved: {
     source: "editor" | "quick_capture";
     hours_logged: number;

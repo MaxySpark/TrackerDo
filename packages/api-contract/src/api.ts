@@ -1,7 +1,13 @@
 import { Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
 import { SessionAuth } from "./auth.js";
-import { BadRequestError, ForbiddenError, InternalServerError, NotFoundError } from "./errors.js";
+import {
+  BadRequestError,
+  ForbiddenError,
+  InternalServerError,
+  NotFoundError,
+  TooManyRequestsError,
+} from "./errors.js";
 import {
   AddTeamMemberInput,
   AgentRunItem,
@@ -169,6 +175,8 @@ export class SystemGroup extends HttpApiGroup.make("system")
         google: Schema.Boolean,
         github: Schema.Boolean,
         email: Schema.Boolean,
+        emailVerificationRequired: Schema.Boolean,
+        turnstileSiteKey: Schema.NullOr(Schema.String),
       }),
     }),
   )
@@ -558,7 +566,7 @@ export class SearchGroup extends HttpApiGroup.make("search")
     HttpApiEndpoint.post("ask", "/ask", {
       payload: AskBrainInput,
       success: BrainAnswer,
-      error: [BadRequestError, InternalServerError],
+      error: [BadRequestError, TooManyRequestsError, InternalServerError],
     }),
     HttpApiEndpoint.get("listHistory", "/history", {
       query: {
@@ -608,7 +616,7 @@ export class SearchGroup extends HttpApiGroup.make("search")
         projectId: Schema.optional(Schema.NullOr(Schema.String)),
       }),
       success: StandupDraftResult,
-      error: [InternalServerError],
+      error: [TooManyRequestsError, InternalServerError],
     }),
     HttpApiEndpoint.put("saveStandup", "/standup", {
       payload: Schema.Struct({
@@ -1016,12 +1024,12 @@ export class AgentGroup extends HttpApiGroup.make("agents")
         id: Schema.String,
       },
       success: AgentRunItem,
-      error: [NotFoundError, InternalServerError],
+      error: [NotFoundError, TooManyRequestsError, InternalServerError],
     }),
     HttpApiEndpoint.post("runAdHoc", "/run", {
       payload: RunAdHocAgentInput,
       success: AgentRunItem,
-      error: [BadRequestError, InternalServerError],
+      error: [BadRequestError, TooManyRequestsError, InternalServerError],
     }),
     HttpApiEndpoint.get("listRuns", "/runs", {
       query: {
@@ -1355,7 +1363,7 @@ export class ProjectGroup extends HttpApiGroup.make("projects")
       },
       payload: ProjectUpdateDraftInput,
       success: ProjectUpdateDraftResult,
-      error: [NotFoundError, BadRequestError, InternalServerError],
+      error: [NotFoundError, BadRequestError, TooManyRequestsError, InternalServerError],
     }),
     HttpApiEndpoint.post("assignTasks", "/:id/assign-tasks", {
       params: {

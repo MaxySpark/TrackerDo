@@ -847,9 +847,6 @@ async function buildFormattedAutoUpdateText(
           doneTasks.map((t) => `• ${t.externalId} — ${t.title}`).join("\n"),
       );
     }
-    if (todayLog?.privateNextNote.trim()) {
-      lines.push(`*Up Next:* ${clipSlackText(todayLog.privateNextNote, 300)}`);
-    }
     return { text: lines.join("\n\n"), isEmpty: false, isLeave: false, hoursToday };
   }
 

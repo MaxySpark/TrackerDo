@@ -1428,6 +1428,12 @@ export const TaskHandlers = HttpApiBuilder.group(
         if (!isValidDateIso(params.date)) {
           return yield* new BadRequestError({ message: `Invalid date "${params.date}"` });
         }
+        const hoursSpent = payload.hoursSpent ?? 0;
+        if (!Number.isFinite(hoursSpent) || hoursSpent < 0 || hoursSpent > 24) {
+          return yield* new BadRequestError({
+            message: "hoursSpent must be a finite number between 0 and 24.",
+          });
+        }
 
         const linked = yield* dbService
           .use(async (db) => {
@@ -1439,11 +1445,20 @@ export const TaskHandlers = HttpApiBuilder.group(
             if (!task) return { kind: "missing_task" as const };
 
             const defaultProj = await ensureUserDefaultProject(appEnv.env.DB, user.id);
-            const requestedProj =
+            const requestedProjRaw =
               payload.projectId && payload.projectId !== "all" && payload.projectId !== "inbox"
                 ? payload.projectId.trim()
                 : null;
-            const targetProjectId = requestedProj ?? task.projectId ?? defaultProj.id;
+            let verifiedRequestedProj: string | null = null;
+            if (requestedProjRaw) {
+              const [ownedProj] = await db
+                .select({ id: projects.id })
+                .from(projects)
+                .where(and(eq(projects.id, requestedProjRaw), eq(projects.userId, user.id)))
+                .limit(1);
+              verifiedRequestedProj = ownedProj?.id ?? null;
+            }
+            const targetProjectId = verifiedRequestedProj ?? task.projectId ?? defaultProj.id;
 
             let [wl] = await db
               .select()
@@ -1489,12 +1504,12 @@ export const TaskHandlers = HttpApiBuilder.group(
               .values({
                 worklogId: wl.id,
                 taskId: task.id,
-                hoursSpent: payload.hoursSpent ?? 0,
+                hoursSpent,
                 linkedAt: now,
               })
               .onConflictDoUpdate({
                 target: [worklogTaskLinks.worklogId, worklogTaskLinks.taskId],
-                set: { hoursSpent: payload.hoursSpent ?? 0 },
+                set: { hoursSpent },
               });
 
             await recordTaskWorklogUnlinkSuppression(
@@ -1508,7 +1523,7 @@ export const TaskHandlers = HttpApiBuilder.group(
             return {
               kind: "ok" as const,
               value: {
-                hoursSpent: payload.hoursSpent ?? 0,
+                hoursSpent,
                 linkedAt: now.toISOString(),
                 task: {
                   id: task.id,

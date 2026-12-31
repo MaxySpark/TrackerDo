@@ -35,7 +35,11 @@ import {
   workdayIsoInTimeZone,
   workdayRangeBoundsUtc,
 } from "@trackerdo/domain";
-import { formatStandupSlackMessage } from "@trackerdo/integrations";
+import {
+  assertSafeExternalUrl,
+  formatStandupSlackMessage,
+  isLocalApiOrigin,
+} from "@trackerdo/integrations";
 import { generateText, type LanguageModel, stepCountIs, type ToolSet, tool } from "ai";
 import { z } from "zod";
 import type { ApiEnv } from "./env.js";
@@ -147,40 +151,76 @@ interface ResolvedAiRuntime {
   model: LanguageModel | null;
 }
 
+export function validateAiBaseUrl(
+  rawUrl: string | null | undefined,
+  env: Pick<ApiEnv, "BETTER_AUTH_URL">,
+): string | null {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) return null;
+  const parsed = assertSafeExternalUrl(trimmed, {
+    allowLocalHttp: isLocalApiOrigin(env.BETTER_AUTH_URL),
+    label: "AI Base URL",
+  });
+  return parsed.toString().replace(/\/+$/, "");
+}
+
 export function resolveAiRuntime(env: ApiEnv, prefs: StoredUserAiPrefs | null): ResolvedAiRuntime {
   const envGeminiKey = env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() || "";
   const envProviderRaw = (env.AI_PROVIDER?.trim().toLowerCase() || "auto") as AiProviderKind;
   const configuredProvider: AiProviderKind = prefs?.provider ?? envProviderRaw;
+  const allowLocalHttp = isLocalApiOrigin(env.BETTER_AUTH_URL);
 
   const userKey = prefs?.apiKey?.trim() || "";
   const envApiKey = env.AI_API_KEY?.trim() || "";
-  const userBaseUrl = prefs?.baseUrl?.trim() || env.AI_BASE_URL?.trim() || "";
+  const rawUserCustomBaseUrl = prefs?.baseUrl?.trim() || "";
+  let safeUserCustomBaseUrl = "";
+  if (rawUserCustomBaseUrl) {
+    try {
+      safeUserCustomBaseUrl = validateAiBaseUrl(rawUserCustomBaseUrl, env) ?? "";
+    } catch {
+      // Stored custom URL fails SSRF/scheme validation — refuse to send requests to it
+      return {
+        configuredProvider,
+        resolvedProvider: "local-fts5",
+        modelId: "d1-fts5-extractive",
+        baseUrl: null,
+        hasApiKey: Boolean(userKey || envGeminiKey || envApiKey),
+        envGeminiConfigured: Boolean(envGeminiKey),
+        model: null,
+      };
+    }
+  }
+  const envBaseUrl = env.AI_BASE_URL?.trim() || "";
+  const effectiveBaseUrl = safeUserCustomBaseUrl || envBaseUrl;
 
   // Determine effective provider
   let target: "gemini" | "ollama" | "openai-compat" | "local-fts5";
   if (configuredProvider === "local-fts5") {
     target = "local-fts5";
   } else if (configuredProvider === "gemini") {
-    target = userKey || envGeminiKey ? "gemini" : "local-fts5";
+    // Never forward server-side GOOGLE_GENERATIVE_AI_API_KEY to a user-supplied custom baseUrl
+    const effectiveGeminiKey = safeUserCustomBaseUrl ? userKey : userKey || envGeminiKey;
+    target = effectiveGeminiKey ? "gemini" : "local-fts5";
   } else if (configuredProvider === "ollama") {
-    target = "ollama";
+    target = effectiveBaseUrl || allowLocalHttp ? "ollama" : "local-fts5";
   } else if (configuredProvider === "openai-compat") {
-    target = userBaseUrl ? "openai-compat" : "local-fts5";
+    target = effectiveBaseUrl ? "openai-compat" : "local-fts5";
   } else {
     // "auto": Gemini if key exists -> OpenAI-compatible/Ollama if AI_BASE_URL set -> zero-key local-fts5
-    if (userKey || envGeminiKey) {
+    const effectiveGeminiKey = safeUserCustomBaseUrl ? userKey : userKey || envGeminiKey;
+    if (effectiveGeminiKey) {
       target = "gemini";
-    } else if (userBaseUrl) {
-      target = userBaseUrl.includes("11434") ? "ollama" : "openai-compat";
+    } else if (effectiveBaseUrl) {
+      target = effectiveBaseUrl.includes("11434") ? "ollama" : "openai-compat";
     } else {
       target = "local-fts5";
     }
   }
 
   if (target === "gemini") {
-    const apiKey = userKey || envGeminiKey;
+    const apiKey = safeUserCustomBaseUrl ? userKey : userKey || envGeminiKey;
     const modelId = prefs?.model || env.AI_MODEL?.trim() || "gemini-helium";
-    const baseURL = prefs?.baseUrl?.trim() || env.AI_GATEWAY_URL?.trim() || undefined;
+    const baseURL = safeUserCustomBaseUrl || env.AI_GATEWAY_URL?.trim() || undefined;
     const google = createGoogleGenerativeAI({ apiKey, baseURL });
     return {
       configuredProvider,
@@ -194,9 +234,10 @@ export function resolveAiRuntime(env: ApiEnv, prefs: StoredUserAiPrefs | null): 
   }
 
   if (target === "ollama") {
-    const baseURL = userBaseUrl || "http://127.0.0.1:11434/v1";
+    const baseURL = effectiveBaseUrl || "http://127.0.0.1:11434/v1";
     const modelId = prefs?.model || env.AI_MODEL?.trim() || "qwen2.5:7b";
-    const apiKey = userKey || envApiKey || "ollama";
+    // Never forward server-side AI_API_KEY to a user-supplied custom baseUrl
+    const apiKey = safeUserCustomBaseUrl ? userKey || "ollama" : userKey || envApiKey || "ollama";
     const ollama = createOpenAICompatible({
       name: "ollama",
       baseURL,
@@ -207,16 +248,19 @@ export function resolveAiRuntime(env: ApiEnv, prefs: StoredUserAiPrefs | null): 
       resolvedProvider: "ollama",
       modelId,
       baseUrl: baseURL,
-      hasApiKey: Boolean(userKey || envApiKey),
+      hasApiKey: Boolean(safeUserCustomBaseUrl ? userKey : userKey || envApiKey),
       envGeminiConfigured: Boolean(envGeminiKey),
       model: ollama.chatModel(modelId),
     };
   }
 
   if (target === "openai-compat") {
-    const baseURL = userBaseUrl || "http://127.0.0.1:3000/v1";
+    const baseURL = effectiveBaseUrl || "http://127.0.0.1:3000/v1";
     const modelId = prefs?.model || env.AI_MODEL?.trim() || "qwen2.5:7b";
-    const apiKey = userKey || envApiKey || "local-key";
+    // Never forward server-side AI_API_KEY to a user-supplied custom baseUrl
+    const apiKey = safeUserCustomBaseUrl
+      ? userKey || "custom-key"
+      : userKey || envApiKey || "local-key";
     const compat = createOpenAICompatible({
       name: "openai-compat",
       baseURL,
@@ -227,7 +271,7 @@ export function resolveAiRuntime(env: ApiEnv, prefs: StoredUserAiPrefs | null): 
       resolvedProvider: "openai-compat",
       modelId,
       baseUrl: baseURL,
-      hasApiKey: Boolean(userKey || envApiKey),
+      hasApiKey: Boolean(safeUserCustomBaseUrl ? userKey : userKey || envApiKey),
       envGeminiConfigured: Boolean(envGeminiKey),
       model: compat.chatModel(modelId),
     };
@@ -237,7 +281,7 @@ export function resolveAiRuntime(env: ApiEnv, prefs: StoredUserAiPrefs | null): 
     configuredProvider,
     resolvedProvider: "local-fts5",
     modelId: "d1-fts5-extractive",
-    baseUrl: userBaseUrl || null,
+    baseUrl: effectiveBaseUrl || null,
     hasApiKey: Boolean(userKey || envGeminiKey || envApiKey),
     envGeminiConfigured: Boolean(envGeminiKey),
     model: null,
@@ -2519,8 +2563,9 @@ export async function generateStandupDraft(opts: {
   }
 
   // Also detect tasks mentioned by external_id inside the covered worklog text/markdown
+  // (strictly exclude private_next_note from team-facing standup context)
   const combinedWorklogText = relevantLogs
-    .flatMap((w) => [w.content_markdown ?? "", w.content_text ?? "", w.private_next_note ?? ""])
+    .flatMap((w) => [w.content_markdown ?? "", w.content_text ?? ""])
     .join("\n");
   const combinedWorklogLower = combinedWorklogText.toLowerCase();
 
@@ -2898,12 +2943,9 @@ export async function generateStandupDraft(opts: {
   }
 
   // 5. Any inline URLs / Markdown links written inside the covered worklogs & task comments
+  // (strictly exclude private_next_note so private URLs are never attached to standup links)
   for (const inlineLink of extractInlineUrls([
-    ...relevantLogs.flatMap((w) => [
-      w.content_markdown ?? "",
-      w.content_text ?? "",
-      w.private_next_note ?? "",
-    ]),
+    ...relevantLogs.flatMap((w) => [w.content_markdown ?? "", w.content_text ?? ""]),
     ...recentCommentRows.map((c) => c.content_markdown || c.content_text || ""),
   ])) {
     addLink(inlineLink);
@@ -3072,9 +3114,6 @@ export async function generateStandupDraft(opts: {
           selectedLog.content_text.trim().slice(0, 320) || "Worklog recorded."
         }`,
       );
-      if (selectedLog.private_next_note.trim()) {
-        lines.push(`• Next / Follow-up: ${selectedLog.private_next_note.trim().slice(0, 240)}`);
-      }
     } else if (previousLog) {
       lines.push(
         `• Yesterday / Previous (${previousLog.date}, ${previousLog.hours_logged}h): ${
@@ -3084,10 +3123,9 @@ export async function generateStandupDraft(opts: {
       const firstActive = relevantTasksForContext[0];
       lines.push(
         `• ${isHistoricalDate ? `Plan for ${effectiveDate}` : "Today"}: ${
-          previousLog.private_next_note.trim() ||
-          (firstActive
+          firstActive
             ? `Focus on ${String(firstActive.id ?? "")}: ${String(firstActive.title ?? "")}`
-            : `No worklog recorded yet for ${effectiveDate}.`)
+            : `No worklog recorded yet for ${effectiveDate}.`
         }`,
       );
     } else {
@@ -3154,7 +3192,6 @@ export async function generateStandupDraft(opts: {
               hours: selectedLog.hours_logged,
               mood: selectedLog.mood,
               content: (selectedLog.content_markdown || selectedLog.content_text).slice(0, 1600),
-              nextDayNote: selectedLog.private_next_note.slice(0, 400),
             }
           : null,
         previousWorklogs: priorLogs.slice(0, 2).map((r) => ({
@@ -3162,7 +3199,6 @@ export async function generateStandupDraft(opts: {
           hours: r.hours_logged,
           mood: r.mood,
           content: (r.content_markdown || r.content_text).slice(0, 900),
-          nextDayNote: r.private_next_note.slice(0, 300),
         })),
         tasks: relevantTasksForContext,
         recentTaskComments: commentContextList.slice(0, 12),

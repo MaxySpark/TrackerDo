@@ -15,7 +15,7 @@ interface SendEmailInput {
   subject: string;
   html: string;
   text: string;
-  category: "welcome" | "password-reset" | "founder-signup-alert";
+  category: "welcome" | "password-reset" | "email-verification" | "founder-signup-alert";
 }
 
 function escapeHtml(value: string): string {
@@ -246,6 +246,95 @@ export async function sendPasswordResetEmail(
 
   if (!result.sent) {
     throw new Error("Password reset email delivery is not configured on this server.");
+  }
+
+  return result;
+}
+
+export async function sendEmailVerificationEmail(
+  env: ApiEnv,
+  params: {
+    to: string;
+    name?: string | null;
+    verifyUrl: string;
+    expiresHours?: number;
+  },
+): Promise<EmailSendResult> {
+  const firstName = getFirstName(params.name);
+  const greeting = firstName ? `Hi ${firstName},` : "Hi there,";
+  const expiresHours = params.expiresHours ?? 24;
+  const safeGreeting = escapeHtml(greeting);
+  const safeEmail = escapeHtml(params.to.trim());
+  const safeVerifyUrl = escapeHtml(params.verifyUrl);
+
+  const bodyHtml = `
+    <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#262a37;">
+      ${safeGreeting}
+    </p>
+    <p style="margin:0 0 22px 0;font-size:15px;line-height:1.6;color:#515766;">
+      Thanks for signing up for TrackerDo! Please confirm that <strong style="color:#141722;font-weight:600;">${safeEmail}</strong> belongs to you so we can activate your workspace.
+    </p>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+      <tr>
+        <td style="border-radius:8px;background-color:#6346e8;">
+          <a href="${safeVerifyUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">
+            Verify email address
+          </a>
+        </td>
+      </tr>
+    </table>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;background-color:#f2f4f7;border:1px solid #e2e6ee;border-radius:10px;">
+      <tr>
+        <td style="padding:14px 16px;">
+          <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:#737a8a;margin-bottom:6px;">
+            OR PASTE THIS LINK IN YOUR BROWSER
+          </div>
+          <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.5;color:#4c30cf;word-break:break-all;">
+            <a href="${safeVerifyUrl}" style="color:#4c30cf;text-decoration:none;">${safeVerifyUrl}</a>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <p style="margin:0;font-size:13px;line-height:1.6;color:#737a8a;">
+      This verification link expires in <strong style="color:#515766;">${expiresHours} hours</strong>. If you didn&rsquo;t create a TrackerDo account, you can safely ignore this email.
+    </p>
+  `;
+
+  const html = renderEmailLayout({
+    preheader: `Confirm your email address to activate your TrackerDo account. Link valid for ${expiresHours} hours.`,
+    eyebrow: "Verify Your Email",
+    title: "Confirm your email address",
+    bodyHtml,
+    footerNote: "Sent from info@trackerdo.com to verify your new TrackerDo account.",
+  });
+
+  const text = [
+    greeting,
+    "",
+    `Thanks for signing up for TrackerDo! Please confirm your email address (${params.to.trim()}) to activate your workspace:`,
+    "",
+    params.verifyUrl,
+    "",
+    `This link expires in ${expiresHours} hours.`,
+    "If you didn't create a TrackerDo account, you can safely ignore this email.",
+    "",
+    "— TrackerDo",
+  ].join("\n");
+
+  const result = await sendViaCloudflareEmail(env, {
+    to: params.to,
+    toName: params.name,
+    subject: "Verify your TrackerDo email address",
+    html,
+    text,
+    category: "email-verification",
+  });
+
+  if (!result.sent) {
+    throw new Error("Verification email delivery is not configured on this server.");
   }
 
   return result;
