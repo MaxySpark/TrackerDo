@@ -175,8 +175,29 @@ export const invitation = sqliteTable(
   ],
 );
 
+export const authRateLimits = sqliteTable(
+  "auth_rate_limits",
+  {
+    bucketKey: text("bucket_key").primaryKey(),
+    count: integer("count").notNull().default(0),
+    resetAt: integer("reset_at").notNull(),
+  },
+  (table) => [index("auth_rate_limits_reset_idx").on(table.resetAt)],
+);
+
+export const usedSignupChallenges = sqliteTable(
+  "used_signup_challenges",
+  {
+    challengeId: text("challenge_id").primaryKey(),
+    expiresAt: integer("expires_at").notNull(),
+  },
+  (table) => [index("used_signup_challenges_expires_idx").on(table.expiresAt)],
+);
+
 export type UserRow = typeof user.$inferSelect;
 export type NewUserRow = typeof user.$inferInsert;
 export type OrganizationRow = typeof organization.$inferSelect;
 export type InvitationRow = typeof invitation.$inferSelect;
 export type SessionRow = typeof session.$inferSelect;
+export type AuthRateLimitRow = typeof authRateLimits.$inferSelect;
+export type UsedSignupChallengeRow = typeof usedSignupChallenges.$inferSelect;

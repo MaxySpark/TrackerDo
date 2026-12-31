@@ -21,19 +21,54 @@ import {
   KeyRound,
   MailCheck,
   RotateCw,
+  ShieldCheck,
 } from "lucide-react";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { markPendingOAuthAuth, trackEvent } from "../lib/analytics.js";
 import { runApi } from "../lib/api-client.js";
-import { requestPasswordReset, resetPassword, signIn, signUp } from "../lib/auth-client.js";
+import {
+  requestPasswordReset,
+  resetPassword,
+  sendVerificationEmail,
+  signIn,
+  signUp,
+} from "../lib/auth-client.js";
 import { FontScaleControl } from "../lib/font-scale.js";
+import {
+  fetchAndSolveSignupChallenge,
+  type SolvedSignupChallenge,
+  waitForChallengeTiming,
+} from "../lib/signup-challenge.js";
 import { ThemeToggle } from "../lib/theme.js";
 import { useWebMcpPageContext, useWebMcpTools } from "../lib/webmcp/index.js";
 
 const INPUT_CLASS =
   "w-full h-10 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-brand)] focus:ring-2 focus:ring-[var(--accent-brand)]/20";
 
-type AuthView = "auth" | "forgot" | "reset";
+type AuthView = "auth" | "forgot" | "reset" | "verify";
+type VerifyStatus = "pending" | "verified" | "error";
+
+interface TurnstileApi {
+  render: (
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      action?: string;
+      callback: (token: string) => void;
+      "expired-callback"?: () => void;
+      "error-callback"?: () => void;
+      theme?: "auto" | "light" | "dark";
+    },
+  ) => string;
+  reset: (widgetId: string) => void;
+  remove: (widgetId: string) => void;
+}
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
+}
 
 function GoogleGlyph() {
   return (
@@ -79,14 +114,54 @@ function readInitialAuthState(): {
   view: AuthView;
   resetToken: string | null;
   resetTokenError: string | null;
+  verifyStatus: VerifyStatus;
+  verifyError: string | null;
 } {
   if (typeof window === "undefined") {
-    return { view: "auth", resetToken: null, resetTokenError: null };
+    return {
+      view: "auth",
+      resetToken: null,
+      resetTokenError: null,
+      verifyStatus: "pending",
+      verifyError: null,
+    };
   }
   const pathname = window.location.pathname;
   const params = new URLSearchParams(window.location.search);
   const token = params.get("token")?.trim() || null;
   const error = params.get("error")?.trim() || null;
+  const verified = params.get("verified")?.trim() || null;
+
+  if (pathname === "/verify-email") {
+    if (error) {
+      return {
+        view: "verify",
+        resetToken: null,
+        resetTokenError: null,
+        verifyStatus: "error",
+        verifyError:
+          error === "token_expired"
+            ? "This verification link has expired. Request a new verification email below."
+            : "This verification link is invalid or was already used. Request a fresh link below.",
+      };
+    }
+    if (verified === "1") {
+      return {
+        view: "verify",
+        resetToken: null,
+        resetTokenError: null,
+        verifyStatus: "verified",
+        verifyError: null,
+      };
+    }
+    return {
+      view: "verify",
+      resetToken: null,
+      resetTokenError: null,
+      verifyStatus: "pending",
+      verifyError: null,
+    };
+  }
 
   if (pathname === "/reset-password" || token || error === "INVALID_TOKEN") {
     return {
@@ -98,12 +173,26 @@ function readInitialAuthState(): {
           : !token
             ? "Your password reset link is missing a valid token. Request a fresh link below."
             : null,
+      verifyStatus: "pending",
+      verifyError: null,
     };
   }
   if (pathname === "/forgot-password") {
-    return { view: "forgot", resetToken: null, resetTokenError: null };
+    return {
+      view: "forgot",
+      resetToken: null,
+      resetTokenError: null,
+      verifyStatus: "pending",
+      verifyError: null,
+    };
   }
-  return { view: "auth", resetToken: null, resetTokenError: null };
+  return {
+    view: "auth",
+    resetToken: null,
+    resetTokenError: null,
+    verifyStatus: "pending",
+    verifyError: null,
+  };
 }
 
 function replacePathSafely(nextPath: string) {
@@ -166,10 +255,23 @@ export function AuthPage({
   const [resetTokenError, setResetTokenError] = useState<string | null>(initial.resetTokenError);
   const [resetEmailSentTo, setResetEmailSentTo] = useState<string | null>(null);
   const [resetSucceeded, setResetSucceeded] = useState(false);
+  const [verifyStatus, setVerifyStatus] = useState<VerifyStatus>(initial.verifyStatus);
+  const [verifyError, setVerifyError] = useState<string | null>(initial.verifyError);
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string>("");
+  const [unverifiedSignInEmail, setUnverifiedSignInEmail] = useState<string | null>(null);
+  const [resendingVerify, setResendingVerify] = useState(false);
+  const [resendCooldownSec, setResendCooldownSec] = useState(0);
+  const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [resendingReset, setResendingReset] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+
+  const challengeRef = useRef<SolvedSignupChallenge | null>(null);
+  const challengePromiseRef = useRef<Promise<SolvedSignupChallenge> | null>(null);
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
 
   const authProvidersQuery = useQuery({
     queryKey: ["auth-providers"],
@@ -178,11 +280,115 @@ export function AuthPage({
     retry: 1,
   });
 
+  const turnstileSiteKey = authProvidersQuery.data?.turnstileSiteKey ?? null;
+
+  const prefetchSignupChallenge = useCallback((force = false) => {
+    if (!force && challengeRef.current && challengeRef.current.expiresAt - Date.now() > 60_000) {
+      return Promise.resolve(challengeRef.current);
+    }
+    if (!force && challengePromiseRef.current) {
+      return challengePromiseRef.current;
+    }
+    challengeRef.current = null;
+    const promise = fetchAndSolveSignupChallenge()
+      .then((solved) => {
+        challengeRef.current = solved;
+        challengePromiseRef.current = null;
+        return solved;
+      })
+      .catch((err) => {
+        challengePromiseRef.current = null;
+        throw err;
+      });
+    challengePromiseRef.current = promise;
+    return promise;
+  }, []);
+
+  useEffect(() => {
+    if (view === "auth" && mode === "signup") {
+      void prefetchSignupChallenge(false).catch(() => {
+        // Retry automatically on submit
+      });
+    }
+  }, [view, mode, prefetchSignupChallenge]);
+
+  useEffect(() => {
+    if (resendCooldownSec <= 0) return;
+    const id = window.setInterval(() => {
+      setResendCooldownSec((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [resendCooldownSec]);
+
+  useEffect(() => {
+    if (view !== "auth" || mode !== "signup" || !turnstileSiteKey) return;
+    if (typeof window === "undefined") return;
+    let cancelled = false;
+
+    const mountWidget = () => {
+      if (cancelled || !turnstileContainerRef.current || !window.turnstile) return;
+      if (turnstileWidgetIdRef.current) {
+        try {
+          window.turnstile.remove(turnstileWidgetIdRef.current);
+        } catch {
+          // Ignore cleanup errors
+        }
+        turnstileWidgetIdRef.current = null;
+      }
+      turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
+        sitekey: turnstileSiteKey,
+        action: "signup",
+        theme: "auto",
+        callback: (token: string) => {
+          if (!cancelled) setTurnstileToken(token);
+        },
+        "expired-callback": () => {
+          if (!cancelled) setTurnstileToken(null);
+        },
+        "error-callback": () => {
+          if (!cancelled) setTurnstileToken(null);
+        },
+      });
+    };
+
+    if (window.turnstile) {
+      mountWidget();
+    } else {
+      const scriptId = "trackerdo-turnstile-script";
+      let script = document.getElementById(scriptId) as HTMLScriptElement | null;
+      if (!script) {
+        script = document.createElement("script");
+        script.id = scriptId;
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", mountWidget);
+      return () => {
+        cancelled = true;
+        script?.removeEventListener("load", mountWidget);
+      };
+    }
+
+    return () => {
+      cancelled = true;
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        try {
+          window.turnstile.remove(turnstileWidgetIdRef.current);
+        } catch {
+          // Ignore cleanup errors
+        }
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [view, mode, turnstileSiteKey]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const errorCode = params.get("error") ?? params.get("auth_error");
-    if (errorCode === "INVALID_TOKEN") return;
+    if (errorCode === "INVALID_TOKEN" || window.location.pathname === "/verify-email") return;
     const errorDescription = params.get("error_description");
     const friendly = mapOAuthErrorMessage(errorCode, errorDescription);
     if (friendly) {
@@ -196,7 +402,7 @@ export function AuthPage({
     }
   }, []);
 
-  const syncRoute = (to: "/" | "/forgot-password") => {
+  const syncRoute = (to: "/" | "/forgot-password" | "/verify-email") => {
     void navigate({ to, replace: true });
     replacePathSafely(to);
   };
@@ -212,8 +418,20 @@ export function AuthPage({
     setResetTokenError(null);
     setResetEmailSentTo(null);
     setResetSucceeded(false);
+    setVerifyError(null);
+    setUnverifiedSignInEmail(null);
     setErrorMessage(null);
     syncRoute("/");
+  };
+
+  const openVerifyEmail = (targetEmail: string, status: VerifyStatus = "pending") => {
+    setView("verify");
+    setVerifyStatus(status);
+    setVerifyError(null);
+    setPendingVerificationEmail(targetEmail);
+    if (targetEmail) setEmail(targetEmail);
+    setErrorMessage(null);
+    syncRoute("/verify-email");
   };
 
   const openForgotPassword = () => {
@@ -277,14 +495,64 @@ export function AuthPage({
     }
   };
 
+  const handleResendVerification = async (targetEmailRaw: string) => {
+    setErrorMessage(null);
+    const trimmed = targetEmailRaw.trim();
+    if (!trimmed) {
+      setErrorMessage("Enter your email address to receive a new verification link.");
+      return;
+    }
+    if (resendCooldownSec > 0) return;
+
+    setResendingVerify(true);
+    try {
+      const res = await sendVerificationEmail({
+        email: trimmed,
+        callbackURL: `${window.location.origin}/verify-email?verified=1`,
+      });
+      if (res?.error) {
+        setErrorMessage(res.error.message || "Could not send verification email.");
+        return;
+      }
+      setPendingVerificationEmail(trimmed);
+      setVerifyStatus("pending");
+      setVerifyError(null);
+      setUnverifiedSignInEmail(null);
+      setResendCooldownSec(60);
+      trackEvent("verification_email_resent", {});
+      toast.success("Verification email sent", {
+        description: `Check ${trimmed} for a link from info@trackerdo.com.`,
+      });
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Could not send verification email.");
+    } finally {
+      setResendingVerify(false);
+    }
+  };
+
   const handleSignIn = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setUnverifiedSignInEmail(null);
     setSubmitting(true);
     try {
-      const res = await signIn.email({ email: email.trim(), password });
+      const trimmedEmail = email.trim();
+      const res = await signIn.email({ email: trimmedEmail, password });
       if (res.error) {
-        setErrorMessage(res.error.message || "Invalid email or password.");
+        const errCode = (res.error as { code?: string }).code ?? "";
+        const errMsg = res.error.message || "Invalid email or password.";
+        if (
+          errCode === "EMAIL_NOT_VERIFIED" ||
+          res.error.status === 403 ||
+          /email.*not.*verified|verify.*email/i.test(errMsg)
+        ) {
+          setUnverifiedSignInEmail(trimmedEmail);
+          setErrorMessage(
+            "Please verify your email address before signing in. Check your inbox or request a fresh link below.",
+          );
+          return;
+        }
+        setErrorMessage(errMsg);
         return;
       }
       trackEvent("login", { method: "email" });
@@ -306,22 +574,69 @@ export function AuthPage({
   const handleSignUp = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
     if (password.length < 8) {
       setErrorMessage("Password must be at least 8 characters.");
       return;
     }
+    if (turnstileSiteKey && !turnstileToken) {
+      setErrorMessage("Please complete the human verification check below before continuing.");
+      return;
+    }
+
     setSubmitting(true);
     try {
+      const solved = await prefetchSignupChallenge(false);
+      await waitForChallengeTiming(solved);
+      challengeRef.current = null;
+
+      const headers: Record<string, string> = {
+        "X-TrackerDo-Signup-Challenge": solved.token,
+        "X-TrackerDo-Signup-Nonce": solved.nonce,
+        "X-TrackerDo-Signup-HP": honeypot,
+      };
+      if (turnstileToken) {
+        headers["X-TrackerDo-Turnstile-Token"] = turnstileToken;
+      }
+
       const res = await signUp.email({
-        name: name.trim(),
-        email: email.trim(),
+        name: trimmedName,
+        email: trimmedEmail,
         password,
+        callbackURL: `${window.location.origin}/verify-email?verified=1`,
+        fetchOptions: { headers },
       });
+
       if (res.error) {
         setErrorMessage(res.error.message || "Could not create account.");
+        if (turnstileWidgetIdRef.current && window.turnstile) {
+          try {
+            window.turnstile.reset(turnstileWidgetIdRef.current);
+          } catch {
+            // Ignore reset error
+          }
+          setTurnstileToken(null);
+        }
+        void prefetchSignupChallenge(true).catch(() => {});
         return;
       }
+
       trackEvent("sign_up", { method: "email" });
+      const requiresVerification =
+        Boolean(authProvidersQuery.data?.emailVerificationRequired) ||
+        !(res.data && "token" in res.data && res.data.token);
+
+      if (requiresVerification) {
+        setPassword("");
+        setResendCooldownSec(60);
+        openVerifyEmail(trimmedEmail, "pending");
+        toast.success("Check your inbox to verify your email", {
+          description: `We sent a confirmation link to ${trimmedEmail} from info@trackerdo.com.`,
+        });
+        return;
+      }
+
       toast.success("Account created — welcome to TrackerDo", {
         description: authProvidersQuery.data?.email
           ? "We sent a welcome email from info@trackerdo.com."
@@ -336,6 +651,7 @@ export function AuthPage({
       await onAuthenticated();
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Could not create account.");
+      void prefetchSignupChallenge(true).catch(() => {});
     } finally {
       setSubmitting(false);
     }
@@ -445,12 +761,19 @@ export function AuthPage({
   const passwordsMatch = newPassword.length > 0 && newPassword === confirmPassword;
 
   useWebMcpPageContext(
-    view === "forgot" ? "/forgot-password" : view === "reset" ? "/reset-password" : "/",
+    view === "forgot"
+      ? "/forgot-password"
+      : view === "reset"
+        ? "/reset-password"
+        : view === "verify"
+          ? "/verify-email"
+          : "/",
     "Authentication",
     {
       view,
       mode,
       isSignedIn,
+      pendingVerificationEmail: pendingVerificationEmail || null,
       providers: authProvidersQuery.data ?? null,
     },
   );
@@ -460,7 +783,7 @@ export function AuthPage({
       name: "trackerdo_auth_get_state",
       title: "Get Auth Screen State",
       description:
-        "Returns the current authentication view (auth/forgot/reset), active tab (signin/signup), available OAuth/email providers, and sign-in status. Never exposes passwords or reset tokens.",
+        "Returns the current authentication view (auth/forgot/reset/verify), active tab (signin/signup), available OAuth/email providers, email verification requirement, and sign-in status. Never exposes passwords or reset tokens.",
       category: "auth",
       annotations: { readOnlyHint: true },
       inputSchema: {
@@ -472,7 +795,14 @@ export function AuthPage({
         view,
         mode,
         isSignedIn,
-        providers: authProvidersQuery.data ?? { google: false, github: false, email: false },
+        providers: authProvidersQuery.data ?? {
+          google: false,
+          github: false,
+          email: false,
+          emailVerificationRequired: true,
+          turnstileSiteKey: null,
+        },
+        pendingVerificationEmail: pendingVerificationEmail || null,
         resetEmailSentTo,
         resetSucceeded,
       }),
@@ -615,7 +945,237 @@ export function AuthPage({
 
           <section className="order-1 lg:order-2 lg:col-span-6">
             <MarbleCard variant="white" padding="lg" className="max-w-md mx-auto">
-              {view === "forgot" ? (
+              {view === "verify" ? (
+                <div className="space-y-5">
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => openSignIn(pendingVerificationEmail || email)}
+                      className="inline-flex items-center gap-1.5 rounded-[8px] ps-2 pe-2.5 py-1.5 -ms-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-brand)] transition-colors cursor-pointer"
+                    >
+                      <ArrowLeft
+                        className="h-3.5 w-3.5 rtl:-scale-x-100"
+                        strokeWidth={2}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                      <span>Back to sign in</span>
+                    </button>
+                  </div>
+
+                  {verifyStatus === "verified" ? (
+                    <div className="space-y-4">
+                      <div className="rounded-[10px] border border-transparent bg-[var(--surface-subtle)] p-4 shadow-[var(--shadow-border)] space-y-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-emerald-500/14 text-emerald-700 dark:text-emerald-300">
+                          <CheckCircle2
+                            className="h-5 w-5"
+                            strokeWidth={2}
+                            absoluteStrokeWidth
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <h2 className="text-lg font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+                            Email verified
+                          </h2>
+                          <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                            Your email address is confirmed. Sign in below to open your TrackerDo
+                            workspace.
+                          </p>
+                        </div>
+                      </div>
+
+                      <MarbleButton
+                        type="button"
+                        variant="primary"
+                        size="lg"
+                        onClick={() => openSignIn(pendingVerificationEmail || email)}
+                        className="w-full"
+                      >
+                        <span>Continue to sign in</span>
+                        <ArrowRight
+                          className="h-4 w-4 rtl:-scale-x-100"
+                          strokeWidth={2}
+                          absoluteStrokeWidth
+                          aria-hidden="true"
+                        />
+                      </MarbleButton>
+                    </div>
+                  ) : verifyStatus === "error" ? (
+                    <div className="space-y-4">
+                      <div className="rounded-[10px] border border-red-500/30 bg-red-500/8 p-4 space-y-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-red-500/14 text-red-700 dark:text-red-300">
+                          <AlertCircle
+                            className="h-5 w-5"
+                            strokeWidth={2}
+                            absoluteStrokeWidth
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <h2 className="text-lg font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+                            Verification link expired
+                          </h2>
+                          <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                            {verifyError ??
+                              "This verification link is invalid or has expired. Enter your email below to receive a fresh link."}
+                          </p>
+                        </div>
+                      </div>
+
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void handleResendVerification(email);
+                        }}
+                        className="space-y-3.5"
+                      >
+                        <Field name="verify-resend-email" className="space-y-1.5">
+                          <FieldLabel className="block text-xs font-semibold text-[var(--text-primary)]">
+                            Account email
+                          </FieldLabel>
+                          <Input
+                            type="email"
+                            required
+                            autoComplete="email"
+                            placeholder="you@company.com"
+                            value={email}
+                            onValueChange={setEmail}
+                            className={INPUT_CLASS}
+                          />
+                        </Field>
+
+                        {errorMessage && (
+                          <div
+                            role="alert"
+                            className="rounded-[8px] border border-red-500/35 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300"
+                          >
+                            {errorMessage}
+                          </div>
+                        )}
+
+                        <MarbleButton
+                          type="submit"
+                          variant="primary"
+                          size="lg"
+                          disabled={resendingVerify || resendCooldownSec > 0}
+                          className="w-full"
+                        >
+                          <RotateCw
+                            className={`h-4 w-4 ${resendingVerify ? "animate-spin" : ""}`}
+                            strokeWidth={2}
+                            absoluteStrokeWidth
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {resendingVerify
+                              ? "Sending verification link…"
+                              : resendCooldownSec > 0
+                                ? `Resend available in ${resendCooldownSec}s`
+                                : "Send new verification link"}
+                          </span>
+                        </MarbleButton>
+                      </form>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="rounded-[10px] border border-transparent bg-[var(--surface-subtle)] p-4 shadow-[var(--shadow-border)] space-y-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--accent-brand-soft)] text-[var(--accent-brand)]">
+                          <MailCheck
+                            className="h-5 w-5"
+                            strokeWidth={2}
+                            absoluteStrokeWidth
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <h2 className="text-lg font-bold tracking-[-0.025em] text-[var(--text-primary)]">
+                            Verify your email
+                          </h2>
+                          <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                            We sent a verification link to{" "}
+                            <span className="font-semibold text-[var(--text-primary)]">
+                              {pendingVerificationEmail || email || "your email address"}
+                            </span>{" "}
+                            from{" "}
+                            <span className="font-mono text-xs text-[var(--text-primary)]">
+                              info@trackerdo.com
+                            </span>
+                            .
+                          </p>
+                        </div>
+                        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                          Click the link in that email to activate your workspace. Links remain
+                          valid for 24 hours. Check your spam folder if it doesn&rsquo;t arrive
+                          within a minute.
+                        </p>
+                      </div>
+
+                      {!pendingVerificationEmail && (
+                        <Field name="verify-pending-email" className="space-y-1.5">
+                          <FieldLabel className="block text-xs font-semibold text-[var(--text-primary)]">
+                            Email address
+                          </FieldLabel>
+                          <Input
+                            type="email"
+                            autoComplete="email"
+                            placeholder="you@company.com"
+                            value={email}
+                            onValueChange={setEmail}
+                            className={INPUT_CLASS}
+                          />
+                        </Field>
+                      )}
+
+                      {errorMessage && (
+                        <div
+                          role="alert"
+                          className="rounded-[8px] border border-red-500/35 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300"
+                        >
+                          {errorMessage}
+                        </div>
+                      )}
+
+                      <div className="flex flex-col gap-2.5">
+                        <MarbleButton
+                          type="button"
+                          variant="outline"
+                          size="lg"
+                          disabled={resendingVerify || resendCooldownSec > 0}
+                          onClick={() =>
+                            void handleResendVerification(pendingVerificationEmail || email)
+                          }
+                          className="w-full"
+                        >
+                          <RotateCw
+                            className={`h-4 w-4 ${resendingVerify ? "animate-spin" : ""}`}
+                            strokeWidth={2}
+                            absoluteStrokeWidth
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {resendingVerify
+                              ? "Sending verification link…"
+                              : resendCooldownSec > 0
+                                ? `Resend verification email (${resendCooldownSec}s)`
+                                : "Resend verification email"}
+                          </span>
+                        </MarbleButton>
+
+                        <MarbleButton
+                          type="button"
+                          variant="ghost"
+                          size="md"
+                          onClick={() => openSignIn(pendingVerificationEmail || email)}
+                          className="w-full"
+                        >
+                          Return to sign in
+                        </MarbleButton>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : view === "forgot" ? (
                 <div className="space-y-5">
                   <div>
                     <button
@@ -1151,9 +1711,31 @@ export function AuthPage({
                       {errorMessage && (
                         <div
                           role="alert"
-                          className="rounded-[8px] border border-red-500/35 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300"
+                          className="rounded-[8px] border border-red-500/35 bg-red-500/10 px-3 py-2.5 text-xs text-red-700 dark:text-red-300 space-y-2"
                         >
-                          {errorMessage}
+                          <p>{errorMessage}</p>
+                          {unverifiedSignInEmail && (
+                            <button
+                              type="button"
+                              disabled={resendingVerify || resendCooldownSec > 0}
+                              onClick={() => void handleResendVerification(unverifiedSignInEmail)}
+                              className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-brand-text)] underline underline-offset-2 hover:opacity-80 disabled:opacity-50 cursor-pointer"
+                            >
+                              <RotateCw
+                                className={`h-3.5 w-3.5 ${resendingVerify ? "animate-spin" : ""}`}
+                                strokeWidth={2}
+                                absoluteStrokeWidth
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {resendingVerify
+                                  ? "Sending verification email…"
+                                  : resendCooldownSec > 0
+                                    ? `Resend available in ${resendCooldownSec}s`
+                                    : "Resend verification email"}
+                              </span>
+                            </button>
+                          )}
                         </div>
                       )}
 
@@ -1170,7 +1752,33 @@ export function AuthPage({
                   </TabsPanel>
 
                   <TabsPanel value="signup">
-                    <form onSubmit={handleSignUp} className="space-y-4">
+                    <form onSubmit={handleSignUp} className="space-y-4 relative">
+                      {/* Honeypot trap for automated form-filling bots */}
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          position: "absolute",
+                          left: "-10000px",
+                          top: "auto",
+                          width: "1px",
+                          height: "1px",
+                          overflow: "hidden",
+                          opacity: 0,
+                          pointerEvents: "none",
+                        }}
+                      >
+                        <label htmlFor="signup-company-website">Website</label>
+                        <input
+                          id="signup-company-website"
+                          name="website"
+                          type="text"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={honeypot}
+                          onChange={(e) => setHoneypot(e.target.value)}
+                        />
+                      </div>
+
                       <Field name="signup-name" className="space-y-1.5">
                         <FieldLabel className="block text-xs font-semibold text-[var(--text-primary)]">
                           Full name
@@ -1240,10 +1848,15 @@ export function AuthPage({
                           </PasswordInputToggle>
                         </PasswordInput>
                         <FieldDescription className="text-[11px] text-[var(--text-muted)]">
-                          Use at least 8 characters. We&rsquo;ll send a welcome email to get you
-                          started.
+                          {authProvidersQuery.data?.emailVerificationRequired === false
+                            ? "Use at least 8 characters. We’ll send a welcome email to get you started."
+                            : "Use at least 8 characters. We’ll send a verification link to confirm your email."}
                         </FieldDescription>
                       </Field>
+
+                      {turnstileSiteKey && (
+                        <div ref={turnstileContainerRef} className="min-h-[65px]" />
+                      )}
 
                       {errorMessage && (
                         <div
@@ -1263,9 +1876,21 @@ export function AuthPage({
                       >
                         {submitting ? "Creating account…" : "Start 14-day free trial"}
                       </MarbleButton>
-                      <p className="text-center text-[11px] text-[var(--text-muted)] leading-relaxed">
-                        Free for 14 days, then $10/month (or $96/year). No credit card needed today.
-                      </p>
+                      <div className="space-y-1.5 text-center">
+                        <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                          Free for 14 days, then $10/month (or $96/year). No credit card needed
+                          today.
+                        </p>
+                        <p className="inline-flex items-center justify-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                          <ShieldCheck
+                            className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+                            strokeWidth={1.75}
+                            absoluteStrokeWidth
+                            aria-hidden="true"
+                          />
+                          <span>Bot-protected signup with email verification</span>
+                        </p>
+                      </div>
                     </form>
                   </TabsPanel>
                 </Tabs>

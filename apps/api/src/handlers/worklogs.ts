@@ -8,7 +8,14 @@ import {
   type WorklogEntry,
   type WorklogStats,
 } from "@trackerdo/api-contract";
-import { DbService, externalTasks, projects, worklogs, worklogTaskLinks } from "@trackerdo/db";
+import {
+  DbService,
+  externalTasks,
+  member,
+  projects,
+  worklogs,
+  worklogTaskLinks,
+} from "@trackerdo/db";
 import { currentMonthIsoInTimeZone } from "@trackerdo/domain";
 import { resolveTaskSourceDate } from "@trackerdo/integrations";
 import { and, desc, eq, gte, lt, lte, ne } from "drizzle-orm";
@@ -528,9 +535,24 @@ export const WorklogHandlers = HttpApiBuilder.group(
         }
 
         const hours = payload.hoursLogged ?? 0;
-        if (hours < 0 || hours > 24) {
+        if (!Number.isFinite(hours) || hours < 0 || hours > 24) {
           return yield* new BadRequestError({
-            message: "hoursLogged must be between 0 and 24.",
+            message: "hoursLogged must be a finite number between 0 and 24.",
+          });
+        }
+        if (payload.contentJson.length > 250_000) {
+          return yield* new BadRequestError({
+            message: "Worklog contentJson exceeds maximum allowed size.",
+          });
+        }
+        if (payload.contentMarkdown.length > 100_000 || payload.contentText.length > 100_000) {
+          return yield* new BadRequestError({
+            message: "Worklog text content exceeds maximum allowed size.",
+          });
+        }
+        if (payload.privateNextNote && payload.privateNextNote.length > 4_000) {
+          return yield* new BadRequestError({
+            message: "Private carry-over note cannot exceed 4,000 characters.",
           });
         }
 
@@ -561,6 +583,26 @@ export const WorklogHandlers = HttpApiBuilder.group(
                 user.id,
                 payload.projectId,
               );
+              let verifiedOrgId: string | null | undefined;
+              if (payload.organizationId !== undefined) {
+                if (payload.organizationId === null || payload.organizationId === "") {
+                  verifiedOrgId = null;
+                } else if (payload.organizationId === user.activeOrganizationId) {
+                  verifiedOrgId = user.activeOrganizationId;
+                } else {
+                  const [membership] = await db
+                    .select({ organizationId: member.organizationId })
+                    .from(member)
+                    .where(
+                      and(
+                        eq(member.organizationId, payload.organizationId),
+                        eq(member.userId, user.id),
+                      ),
+                    )
+                    .limit(1);
+                  verifiedOrgId = membership ? membership.organizationId : null;
+                }
+              }
               const now = new Date();
               const existing = await db
                 .select()
@@ -593,9 +635,7 @@ export const WorklogHandlers = HttpApiBuilder.group(
                     leaveKind: payload.leaveKind ?? prev.leaveKind,
                     privateNextNote: payload.privateNextNote ?? prev.privateNextNote,
                     organizationId:
-                      payload.organizationId !== undefined
-                        ? payload.organizationId
-                        : prev.organizationId,
+                      verifiedOrgId !== undefined ? verifiedOrgId : prev.organizationId,
                     updatedAt: now,
                   })
                   .where(eq(worklogs.id, prev.id))
@@ -608,7 +648,10 @@ export const WorklogHandlers = HttpApiBuilder.group(
                   .insert(worklogs)
                   .values({
                     userId: user.id,
-                    organizationId: payload.organizationId ?? user.activeOrganizationId ?? null,
+                    organizationId:
+                      verifiedOrgId !== undefined
+                        ? verifiedOrgId
+                        : (user.activeOrganizationId ?? null),
                     projectId: targetProj.id,
                     date: params.date,
                     contentJson: payload.contentJson,

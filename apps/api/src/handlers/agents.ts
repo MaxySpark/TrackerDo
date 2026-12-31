@@ -3,6 +3,7 @@ import {
   CurrentUser,
   InternalServerError,
   NotFoundError,
+  TooManyRequestsError,
   TrackerDoApi,
 } from "@trackerdo/api-contract";
 import {
@@ -33,6 +34,7 @@ import {
   serializeAgentSchedule,
   serializeDevinSession,
 } from "../integration-helpers.js";
+import { checkUserAiRateLimit } from "../signup-security.js";
 
 const toInternalError = (err: { message: string }) =>
   new InternalServerError({ message: err.message });
@@ -260,6 +262,17 @@ export const AgentHandlers = HttpApiBuilder.group(
           return yield* new NotFoundError({ message: `Agent schedule ${params.id} not found` });
         }
 
+        const aiLimit = yield* Effect.tryPromise({
+          try: () => checkUserAiRateLimit(appEnv.env, user.id),
+          catch: () => new InternalServerError({ message: "Failed to check AI rate limit" }),
+        });
+        if (!aiLimit.allowed) {
+          return yield* new TooManyRequestsError({
+            message: aiLimit.message,
+            retryAfterSeconds: aiLimit.retryAfterSeconds,
+          });
+        }
+
         return yield* Effect.tryPromise({
           try: () =>
             executeAgentRun({
@@ -290,6 +303,17 @@ export const AgentHandlers = HttpApiBuilder.group(
         const prompt = payload.prompt.trim();
         if (!prompt) {
           return yield* new BadRequestError({ message: "Agent prompt is required." });
+        }
+
+        const aiLimit = yield* Effect.tryPromise({
+          try: () => checkUserAiRateLimit(appEnv.env, user.id),
+          catch: () => new InternalServerError({ message: "Failed to check AI rate limit" }),
+        });
+        if (!aiLimit.allowed) {
+          return yield* new TooManyRequestsError({
+            message: aiLimit.message,
+            retryAfterSeconds: aiLimit.retryAfterSeconds,
+          });
         }
 
         return yield* Effect.tryPromise({

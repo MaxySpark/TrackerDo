@@ -10,7 +10,11 @@ import { runDueAgentSchedulesCron } from "./agent-runner.js";
 import { handleAlexaOAuthAuthorize, handleAlexaOAuthToken, handleAlexaWebhook } from "./alexa.js";
 import { expireAndRemindApprovalsCron } from "./approvals.js";
 import { createAuth, getTrustedOrigins } from "./auth.js";
-import { runAutoSourceSyncCron, runWeeklyDigestCron } from "./cron.js";
+import {
+  cleanupAuthSecurityStateCron,
+  runAutoSourceSyncCron,
+  runWeeklyDigestCron,
+} from "./cron.js";
 import { getEncryptionSecret } from "./crypto.js";
 import { syncActiveDevinBotsCron } from "./devin-bots.js";
 import {
@@ -56,6 +60,11 @@ import {
 import { handlePolarCheckout, handlePolarPortal, handlePolarWebhook } from "./polar.js";
 import { cleanupExpiredSessionMediaCron } from "./session-media.js";
 import {
+  attachAuthSecurityHeaders,
+  guardAuthRequest,
+  handleSignupChallengeRequest,
+} from "./signup-security.js";
+import {
   handleSlackCommandsWebhook,
   handleSlackEventsWebhook,
   handleSlackInteractionsWebhook,
@@ -71,17 +80,25 @@ export { WorklogIndexWorkflow } from "./workflows/worklog-index.js";
 function withCorsHeaders(request: Request, response: Response, env: ApiEnv): Response {
   const origin = request.headers.get("Origin");
   const trusted = getTrustedOrigins(env);
-  if (!origin || !trusted.includes(origin)) {
-    return response;
-  }
   const headers = new Headers(response.headers);
-  headers.set("Access-Control-Allow-Origin", origin);
-  headers.set("Access-Control-Allow-Credentials", "true");
-  headers.set(
-    "Access-Control-Expose-Headers",
-    "Content-Disposition, Content-Range, Accept-Ranges, Content-Length, X-TrackerDo-Cache, X-TrackerDo-Export-Cache",
-  );
-  headers.set("Vary", "Origin");
+  if (!headers.has("X-Content-Type-Options")) {
+    headers.set("X-Content-Type-Options", "nosniff");
+  }
+  if (!headers.has("Referrer-Policy")) {
+    headers.set("Referrer-Policy", "no-referrer");
+  }
+  if (!headers.has("X-Frame-Options")) {
+    headers.set("X-Frame-Options", "DENY");
+  }
+  if (origin && trusted.includes(origin)) {
+    headers.set("Access-Control-Allow-Origin", origin);
+    headers.set("Access-Control-Allow-Credentials", "true");
+    headers.set(
+      "Access-Control-Expose-Headers",
+      "Content-Disposition, Content-Range, Accept-Ranges, Content-Length, X-TrackerDo-Cache, X-TrackerDo-Export-Cache, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset",
+    );
+    headers.set("Vary", "Origin");
+  }
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -95,7 +112,7 @@ function handlePreflight(request: Request, env: ApiEnv): Response {
   const headers = new Headers({
     "Access-Control-Allow-Methods": "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers":
-      "Content-Type, Authorization, Range, X-Requested-With, X-Timezone, X-TrackerDo-Webhook-Secret, traceparent, tracestate, b3",
+      "Content-Type, Authorization, Range, X-Requested-With, X-Timezone, X-TrackerDo-Webhook-Secret, X-TrackerDo-Signup-Challenge, X-TrackerDo-Signup-Nonce, X-TrackerDo-Signup-HP, X-TrackerDo-Turnstile-Token, X-Captcha-Response, traceparent, tracestate, b3",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   });
@@ -203,11 +220,30 @@ export default {
       return handleMcpRootInfo(request, env);
     }
 
-    // Mount Better Auth under /api/auth/*
+    if (request.method === "GET" && url.pathname === "/robots.txt") {
+      return new Response("User-agent: *\nDisallow: /\n", {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "public, max-age=86400",
+        },
+      });
+    }
+
+    // Mount Better Auth under /api/auth/* with anti-bot, anti-crawler, and KV rate limiting
+    if (url.pathname === "/api/auth/signup-challenge") {
+      const challengeRes = await handleSignupChallengeRequest(request, env);
+      return withCorsHeaders(request, challengeRes, env);
+    }
+
     if (url.pathname.startsWith("/api/auth")) {
+      const { blockedResponse, rateLimit } = await guardAuthRequest(request, env, url.pathname);
+      if (blockedResponse) {
+        return withCorsHeaders(request, blockedResponse, env);
+      }
       const auth = createAuth(env, request, ctx);
       const authRes = await auth.handler(request);
-      return withCorsHeaders(request, authRes, env);
+      return withCorsHeaders(request, attachAuthSecurityHeaders(authRes, rateLimit), env);
     }
 
     // OAuth 2.1 Client ID Metadata Document (CIMD) for remote MCP servers
@@ -387,6 +423,7 @@ export default {
           runDueSlackAutoUpdatesCron(env),
           runSlackEodCheckinCron(env),
           cleanupExpiredSessionMediaCron(env),
+          cleanupAuthSecurityStateCron(env),
         ]);
         if (controller.cron === "0 17 * * FRI") {
           await runWeeklyDigestCron(env);

@@ -138,3 +138,35 @@ export async function runWeeklyDigestCron(env: ApiEnv): Promise<{ key: string; e
 
   return { key, entries: recentRows.length };
 }
+
+const ABANDONED_UNVERIFIED_USER_MAX_AGE_SECONDS = 48 * 60 * 60;
+
+/**
+ * Purges expired atomic D1 auth rate-limit buckets, expired single-use signup
+ * challenge records, and abandoned unverified email-only user accounts (>48h old).
+ */
+export async function cleanupAuthSecurityStateCron(env: ApiEnv): Promise<{
+  deletedRateLimits: number;
+  deletedChallenges: number;
+  deletedAbandonedUsers: number;
+}> {
+  const nowMs = Date.now();
+  // user.created_at uses Drizzle integer({ mode: "timestamp" }) -> Unix seconds
+  const abandonedCutoffSec = Math.floor(nowMs / 1000) - ABANDONED_UNVERIFIED_USER_MAX_AGE_SECONDS;
+
+  const [rlRes, chRes, userRes] = await Promise.all([
+    env.DB.prepare("DELETE FROM auth_rate_limits WHERE reset_at < ?1").bind(nowMs).run(),
+    env.DB.prepare("DELETE FROM used_signup_challenges WHERE expires_at < ?1").bind(nowMs).run(),
+    env.DB.prepare(
+      "DELETE FROM user WHERE email_verified = 0 AND created_at < ?1 AND NOT EXISTS (SELECT 1 FROM account WHERE account.user_id = user.id AND account.provider_id != 'credential')",
+    )
+      .bind(abandonedCutoffSec)
+      .run(),
+  ]);
+
+  return {
+    deletedRateLimits: rlRes.meta?.changes ?? 0,
+    deletedChallenges: chRes.meta?.changes ?? 0,
+    deletedAbandonedUsers: userRes.meta?.changes ?? 0,
+  };
+}

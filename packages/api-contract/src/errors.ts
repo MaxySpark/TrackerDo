@@ -24,6 +24,15 @@ export class BadRequestError extends Schema.TaggedError<BadRequestError>()(
   { httpApiStatus: 400 },
 ) {}
 
+export class TooManyRequestsError extends Schema.TaggedError<TooManyRequestsError>()(
+  "TooManyRequestsError",
+  {
+    message: Schema.String,
+    retryAfterSeconds: Schema.optional(Schema.Number),
+  },
+  { httpApiStatus: 429 },
+) {}
+
 export class InternalServerError extends Schema.TaggedError<InternalServerError>()(
   "InternalServerError",
   { message: Schema.String },
